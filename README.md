@@ -6,17 +6,27 @@
 [![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6db33f?logo=springboot)](https://spring.io/projects/spring-boot)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](docker-compose.yml)
+[![GitHub stars](https://img.shields.io/github/stars/qiaoxun08/library-management-system?style=for-the-badge&logo=github&label=Star)](https://github.com/qiaoxun08/library-management-system/stargazers)
 [![中文文档](https://img.shields.io/badge/文档-中文-2f74c0)](README.md)
 
 > **把图书、座位、借阅、预约、书评和运营审计，做成一套真正可运行的高校图书馆产品。**
 
 面向高校图书馆场景的全栈管理系统。它不是一组孤立的 CRUD 页面，而是围绕**读者、图书管理员、管理员**三种角色组织起来的业务工作台。
 
-![Administrator workspace preview](assets/screenshots/admin-dashboard.jpg)
+![Three real library workspaces](assets/readme-cover.jpg)
 
 [快速开始](#快速开始) · [产品总览](#产品总览) · [核心流程](#三条核心流程) · [文档入口](#文档入口) · [English](README_EN.md)
 
 > **本地可运行、可部署、可继续演进的开源图书馆产品基线。**
+
+**如果你在找一套能直接 clone、跑起来、继续开发的高校图书馆全栈项目，欢迎点个 Star 支持：[Star this repository →](https://github.com/qiaoxun08/library-management-system/stargazers)**
+
+## 为什么值得 Clone
+
+- **打开就能看懂**：三条角色流程、真实界面截图、清晰的项目结构和可验证的启动命令。
+- **不是玩具 Demo**：包含数据库迁移、权限矩阵、审计、健康检查、备份恢复和 CI。
+- **数据边界干净**：演示数据全部为合成数据，不含真实学校、读者、借阅记录或私有配置。
+- **适合二次开发**：前后端边界、领域服务、API 契约和运维脚本都已经拆开。
 
 ## 真实界面预览
 
@@ -172,6 +182,7 @@ library-management-system/
 │   └── tests/                              # 前端工具测试
 ├── scripts/                                # 验证、备份、恢复、健康和性能脚本
 ├── assets/                                 # README 展示图与界面截图
+│   ├── readme-cover.jpg                    # 三角色真实界面封面
 │   └── screenshots/                        # 合成演示数据的真实 UI 截图
 ├── docs/                                   # API、RBAC、架构和安全文档
 ├── docker-compose.yml

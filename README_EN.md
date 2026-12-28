@@ -5,14 +5,24 @@
 [![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)](https://openjdk.org/)
 [![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](docker-compose.yml)
+[![GitHub stars](https://img.shields.io/github/stars/qiaoxun08/library-management-system?style=for-the-badge&logo=github&label=Star)](https://github.com/qiaoxun08/library-management-system/stargazers)
 
 > **A full-stack university library product for books, borrowing, reservations, seats, reviews, and operational auditability.**
 
 This repository organizes the system around three real workflows: **reader**, **librarian**, and **administrator**. It combines a Spring Boot service layer with a Vue 3 role-based workspace instead of presenting disconnected CRUD screens.
 
-![Administrator workspace preview](assets/screenshots/admin-dashboard.jpg)
+![Three real library workspaces](assets/readme-cover.jpg)
 
 [Quick start](#quick-start) · [Role workflows](#role-workflows) · [Documentation](#documentation)
+
+**If this project saves you time, please consider starring the repository: [Star this repository →](https://github.com/qiaoxun08/library-management-system/stargazers)**
+
+## Why clone it
+
+- Clear role workflows, real UI screenshots, and a fast local start.
+- Production-shaped foundations: Flyway, RBAC, audit, health checks, backups, and CI.
+- Synthetic demo data only; no real school, reader, borrowing, or private configuration data.
+- Clean boundaries for continued full-stack development.
 
 ## Real UI previews
 
