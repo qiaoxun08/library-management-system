@@ -1,6 +1,7 @@
 package com.library.controller;
 
 import com.library.annotation.OperLog;
+import com.library.annotation.RequirePermission;
 import com.library.dto.BookReviewAddRequest;
 import com.library.dto.Result;
 import com.library.entity.Reader;
@@ -33,6 +34,7 @@ public class BookReviewController {
      */
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
+    @RequirePermission("review:create")
     @OperLog(module = "评论管理", action = "添加评论")
     @Operation(summary = "添加书评", description = "为图书添加评论，READER角色自动使用当前用户身份")
     public Result<Map<String, Object>> addReview(@Valid @RequestBody BookReviewAddRequest request) {
@@ -60,6 +62,7 @@ public class BookReviewController {
      */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
+    @RequirePermission("review:delete")
     @OperLog(module = "评论管理", action = "删除评论")
     @Operation(summary = "删除书评", description = "删除指定评论，读者只能删除自己的")
     public Result<Void> deleteReview(

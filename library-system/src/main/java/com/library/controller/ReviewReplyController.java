@@ -1,6 +1,7 @@
 package com.library.controller;
 
 import com.library.annotation.OperLog;
+import com.library.annotation.RequirePermission;
 import com.library.dto.Result;
 import com.library.dto.ReviewReplyRequest;
 import com.library.entity.Reader;
@@ -37,6 +38,7 @@ public class ReviewReplyController {
      */
     @PostMapping("/reviews/{reviewId}/replies")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
+    @RequirePermission("review:reply")
     @OperLog(module = "评论管理", action = "发表回复")
     @Operation(summary = "发表书评回复", description = "为指定书评添加回复")
     public Result<ReviewReply> addReply(
@@ -57,6 +59,7 @@ public class ReviewReplyController {
      */
     @DeleteMapping("/replies/{replyId}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
+    @RequirePermission("review:delete")
     @OperLog(module = "评论管理", action = "删除回复")
     @Operation(summary = "删除书评回复", description = "删除指定回复，读者只能删除自己的")
     public Result<Void> deleteReply(

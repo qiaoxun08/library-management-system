@@ -1,6 +1,7 @@
 package com.library.controller;
 
 import com.library.annotation.OperLog;
+import com.library.annotation.RequirePermission;
 import com.library.service.ExportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,6 +28,7 @@ public class ExportController {
      */
     @GetMapping("/borrowings")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
+    @RequirePermission("export:data")
     @OperLog(module = "数据导出", action = "导出借阅记录")
     @Operation(summary = "导出借阅记录", description = "导出借阅记录为Excel/CSV文件")
     public void exportBorrowings(
@@ -42,6 +44,7 @@ public class ExportController {
      */
     @GetMapping("/overdue")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
+    @RequirePermission("export:data")
     @OperLog(module = "数据导出", action = "导出逾期记录")
     @Operation(summary = "导出逾期记录", description = "导出逾期记录为Excel/CSV文件")
     public void exportOverdue(
@@ -56,6 +59,7 @@ public class ExportController {
      */
     @GetMapping("/reader-ranking")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
+    @RequirePermission("export:data")
     @OperLog(module = "数据导出", action = "导出积分排行")
     @Operation(summary = "导出读者积分排行", description = "导出读者积分排行榜为Excel/CSV文件")
     public void exportReaderRanking(
@@ -69,6 +73,7 @@ public class ExportController {
      */
     @GetMapping("/operation-logs")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("log:export")
     @OperLog(module = "数据导出", action = "导出操作日志")
     @Operation(summary = "导出操作日志", description = "导出系统操作日志为Excel/CSV文件")
     public void exportOperationLogs(

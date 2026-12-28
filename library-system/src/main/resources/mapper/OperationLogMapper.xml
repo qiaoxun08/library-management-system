@@ -3,13 +3,15 @@
 <mapper namespace="com.library.mapper.OperationLogMapper">
 
     <select id="findAll" resultType="com.library.entity.OperationLog">
-        SELECT id, user_id, username, role, module, action, detail, ip, create_time
+        SELECT id, user_id, username, role, module, action, detail, ip, request_id, result,
+               target_type, target_id, before_state, after_state, error_message, create_time
         FROM operation_log
         ORDER BY create_time DESC
     </select>
 
     <select id="findPaged" resultType="com.library.entity.OperationLog">
-        SELECT id, user_id, username, role, module, action, detail, ip, create_time
+        SELECT id, user_id, username, role, module, action, detail, ip, request_id, result,
+               target_type, target_id, before_state, after_state, error_message, create_time
         FROM operation_log
         ORDER BY create_time DESC
         LIMIT #{offset}, #{size}
@@ -20,22 +22,29 @@
     </select>
 
     <select id="findByUserId" resultType="com.library.entity.OperationLog">
-        SELECT id, user_id, username, role, module, action, detail, ip, create_time
+        SELECT id, user_id, username, role, module, action, detail, ip, request_id, result,
+               target_type, target_id, before_state, after_state, error_message, create_time
         FROM operation_log
         WHERE user_id = #{userId}
         ORDER BY create_time DESC
     </select>
 
     <select id="findByModule" resultType="com.library.entity.OperationLog">
-        SELECT id, user_id, username, role, module, action, detail, ip, create_time
+        SELECT id, user_id, username, role, module, action, detail, ip, request_id, result,
+               target_type, target_id, before_state, after_state, error_message, create_time
         FROM operation_log
         WHERE module = #{module}
         ORDER BY create_time DESC
     </select>
 
     <insert id="insert" parameterType="com.library.entity.OperationLog">
-        INSERT INTO operation_log (user_id, username, role, module, action, detail, ip)
-        VALUES (#{userId}, #{username}, #{role}, #{module}, #{action}, #{detail}, #{ip})
+        INSERT INTO operation_log (
+            user_id, username, role, module, action, detail, ip,
+            request_id, result, target_type, target_id, before_state, after_state, error_message
+        ) VALUES (
+            #{userId}, #{username}, #{role}, #{module}, #{action}, #{detail}, #{ip},
+            #{requestId}, #{result}, #{targetType}, #{targetId}, #{beforeState}, #{afterState}, #{errorMessage}
+        )
     </insert>
 
     <delete id="delete">

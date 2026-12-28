@@ -6,6 +6,7 @@ import com.library.entity.Borrowing;
 import com.library.mapper.ReaderMapper;
 import com.library.service.BorrowingService;
 import com.library.annotation.OperLog;
+import com.library.annotation.RequirePermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -82,6 +83,7 @@ public class BorrowingController {
 
     @PostMapping("/borrow")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
+    @RequirePermission("borrow:create")
     @OperLog(module = "借阅管理", action = "借书")
     @Operation(summary = "借书", description = "读者借阅图书，READER角色自动使用当前用户身份")
     public Result<Borrowing> borrowBook(
@@ -104,6 +106,7 @@ public class BorrowingController {
 
     @PostMapping("/return/{id}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
+    @RequirePermission("borrow:return")
     @OperLog(module = "借阅管理", action = "还书")
     @Operation(summary = "还书", description = "归还已借阅的图书")
     public Result<Borrowing> returnBook(
@@ -124,6 +127,7 @@ public class BorrowingController {
 
     @PostMapping("/renew/{id}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
+    @RequirePermission("borrow:renew")
     @OperLog(module = "借阅管理", action = "续借")
     @Operation(summary = "续借图书", description = "对已借阅的图书进行续借")
     public Result<Borrowing> renewBook(
@@ -144,6 +148,7 @@ public class BorrowingController {
 
     @PutMapping("/{id}/payFine")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
+    @RequirePermission("borrow:pay_fine")
     @OperLog(module = "借阅管理", action = "缴纳罚款")
     @Operation(summary = "缴纳罚款", description = "为逾期借阅记录缴纳罚款")
     public Result<Void> payFine(

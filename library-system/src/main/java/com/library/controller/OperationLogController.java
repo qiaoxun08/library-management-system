@@ -3,6 +3,7 @@ package com.library.controller;
 import com.library.dto.Result;
 import com.library.entity.OperationLog;
 import com.library.mapper.OperationLogMapper;
+import com.library.annotation.RequirePermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +25,7 @@ public class OperationLogController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("log:view")
     @Operation(summary = "分页获取操作日志")
     public Result<Map<String, Object>> getAllLogs(
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") int page,

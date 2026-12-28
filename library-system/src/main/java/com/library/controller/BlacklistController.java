@@ -1,6 +1,7 @@
 package com.library.controller;
 
 import com.library.annotation.OperLog;
+import com.library.annotation.RequirePermission;
 import com.library.dto.Result;
 import com.library.entity.Blacklist;
 import com.library.mapper.BorrowingMapper;
@@ -68,6 +69,7 @@ public class BlacklistController {
      */
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("reader:manage_blacklist")
     @OperLog(module = "黑名单", action = "添加黑名单")
     @Operation(summary = "添加黑名单", description = "将读者加入黑名单")
     public Result<Blacklist> addToBlacklist(@RequestBody Blacklist blacklist) {
@@ -80,6 +82,7 @@ public class BlacklistController {
      */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("reader:manage_blacklist")
     @OperLog(module = "黑名单", action = "移除黑名单")
     @Operation(summary = "从黑名单移除", description = "将读者从黑名单中移除")
     public Result<Void> removeFromBlacklist(

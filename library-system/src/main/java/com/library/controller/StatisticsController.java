@@ -1,5 +1,6 @@
 package com.library.controller;
 
+import com.library.annotation.RequirePermission;
 import com.library.dto.Result;
 import com.library.dto.StatisticsDTO;
 import com.library.mapper.BorrowingMapper;
@@ -31,6 +32,7 @@ public class StatisticsController {
     private BorrowingMapper borrowingMapper;
 
     @GetMapping("/dashboard")
+    @RequirePermission("stats:view")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @Operation(summary = "获取仪表盘统计数据")
     public Result<StatisticsDTO> getDashboardStatistics() {
@@ -43,6 +45,7 @@ public class StatisticsController {
     }
 
     @GetMapping("/books/category")
+    @RequirePermission("stats:view")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @Operation(summary = "按类别统计图书数量")
     public Result<Map<String, Integer>> getBooksByCategory() {
@@ -55,6 +58,7 @@ public class StatisticsController {
     }
 
     @GetMapping("/borrowings/monthly")
+    @RequirePermission("stats:view")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @Operation(summary = "按月统计借阅量")
     public Result<List<Integer>> getBorrowingsByMonth() {
@@ -67,6 +71,7 @@ public class StatisticsController {
     }
 
     @GetMapping("/reservations/status")
+    @RequirePermission("stats:view")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @Operation(summary = "按状态统计预约数量")
     public Result<Map<Integer, Integer>> getReservationsByStatus() {
@@ -79,6 +84,7 @@ public class StatisticsController {
     }
 
     @GetMapping("/online-count")
+    @RequirePermission("stats:view")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @Operation(summary = "获取当前活跃读者数")
     public Result<Integer> getOnlineCount() {
@@ -90,6 +96,7 @@ public class StatisticsController {
      * 获取座位使用热力图
      */
     @GetMapping("/seat-heatmap")
+    @RequirePermission("stats:view")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @Operation(summary = "获取座位使用热力图数据")
     public Result<Map<String, Object>> getSeatHeatmap() {
@@ -105,6 +112,7 @@ public class StatisticsController {
      * 按月统计逾期率（最近12个月）
      */
     @GetMapping("/overdue-rate/monthly")
+    @RequirePermission("stats:view")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "按月统计逾期率", description = "最近12个月的逾期率趋势")
     public Result<List<Map<String, Object>>> getOverdueRateByMonth() {
@@ -120,6 +128,7 @@ public class StatisticsController {
      * 按院系统计借阅量分布
      */
     @GetMapping("/borrowings/department")
+    @RequirePermission("stats:view")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "按院系统计借阅量分布")
     public Result<List<Map<String, Object>>> getBorrowingsByDepartment() {
@@ -135,6 +144,7 @@ public class StatisticsController {
      * 获取实时统计数据（数据大屏使用）
      */
     @GetMapping("/realtime")
+    @RequirePermission("stats:view")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取实时统计数据", description = "数据大屏使用的实时统计接口")
     public Result<Map<String, Object>> getRealtimeStatistics() {

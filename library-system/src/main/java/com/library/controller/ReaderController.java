@@ -7,6 +7,7 @@ import com.library.dto.Result;
 import com.library.entity.Reader;
 import com.library.service.ReaderService;
 import com.library.annotation.OperLog;
+import com.library.annotation.RequirePermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -88,6 +89,7 @@ public class ReaderController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:create")
     @OperLog(module = "读者管理", action = "添加读者")
     @Operation(summary = "新增读者", description = "管理员添加新读者账号")
     public Result<Reader> addReader(@RequestBody Reader reader) {
@@ -101,6 +103,7 @@ public class ReaderController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("reader:update")
     @OperLog(module = "读者管理", action = "修改读者")
     @Operation(summary = "修改读者信息", description = "管理员修改读者信息")
     public Result<Reader> updateReader(
@@ -117,6 +120,7 @@ public class ReaderController {
 
     @PutMapping("/profile/{readerId}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or authentication.name == #readerId")
+    @RequirePermission("reader:update")
     @Operation(summary = "更新个人资料", description = "读者更新自己的个人资料")
     public Result<Reader> updateReaderProfile(
             @Parameter(description = "读者编号") @PathVariable String readerId,
@@ -127,6 +131,7 @@ public class ReaderController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:delete")
     @OperLog(module = "读者管理", action = "删除读者")
     @Operation(summary = "删除读者", description = "管理员删除读者账号")
     public Result<Void> deleteReader(
@@ -141,6 +146,7 @@ public class ReaderController {
 
     @PutMapping("/{id}/payFine")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
+    @RequirePermission("borrow:pay_fine")
     @Operation(summary = "读者缴纳罚款")
     public Result<Void> payFine(
             @Parameter(description = "读者ID") @PathVariable Integer id) {
@@ -154,6 +160,7 @@ public class ReaderController {
 
     @PutMapping("/readerId/{readerId}/password")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or authentication.name == #readerId")
+    @RequirePermission("reader:update")
     @Operation(summary = "修改密码", description = "读者修改自己的密码")
     public Result<Void> changePassword(
             @Parameter(description = "读者编号") @PathVariable String readerId,
@@ -168,6 +175,7 @@ public class ReaderController {
 
     @PutMapping("/readerId/{readerId}/resetPassword")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("reader:reset_password")
     @Operation(summary = "重置密码", description = "管理员重置读者密码")
     public Result<Void> resetPassword(
             @Parameter(description = "读者编号") @PathVariable String readerId,

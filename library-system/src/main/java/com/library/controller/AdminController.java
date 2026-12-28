@@ -1,5 +1,6 @@
 package com.library.controller;
 
+import com.library.annotation.RequirePermission;
 import com.library.dto.Result;
 import com.library.entity.Admin;
 import com.library.entity.Librarian;
@@ -34,6 +35,7 @@ public class AdminController {
     // Reader management endpoints
     @GetMapping("/readers")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("reader:view")
     @Operation(summary = "获取所有读者列表")
     public Result<List<Reader>> getAllReaders() {
         try {
@@ -46,6 +48,7 @@ public class AdminController {
 
     @GetMapping("/readers/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("reader:view")
     @Operation(summary = "根据ID获取读者详情")
     public Result<Reader> getReaderById(
             @Parameter(description = "读者ID") @PathVariable Integer id) {
@@ -59,6 +62,7 @@ public class AdminController {
 
     @PostMapping("/readers")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:create")
     @Operation(summary = "新增读者", description = "管理员添加新读者")
     public Result<Reader> addReader(@RequestBody Reader reader) {
         try {
@@ -71,6 +75,7 @@ public class AdminController {
 
     @PutMapping("/readers/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("reader:update")
     @Operation(summary = "修改读者信息")
     public Result<Reader> updateReader(
             @Parameter(description = "读者ID") @PathVariable Integer id,
@@ -86,6 +91,7 @@ public class AdminController {
 
     @DeleteMapping("/readers/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:delete")
     @Operation(summary = "删除读者")
     public Result<Void> deleteReader(
             @Parameter(description = "读者ID") @PathVariable Integer id) {
@@ -100,6 +106,7 @@ public class AdminController {
     // Seat management endpoints
     @GetMapping("/seats")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("seat:view")
     @Operation(summary = "获取所有座位列表")
     public Result<List<Seat>> getAllSeats() {
         try {
@@ -112,6 +119,7 @@ public class AdminController {
 
     @GetMapping("/seats/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("seat:view")
     @Operation(summary = "根据ID获取座位详情")
     public Result<Seat> getSeatById(
             @Parameter(description = "座位ID") @PathVariable Integer id) {
@@ -125,6 +133,7 @@ public class AdminController {
 
     @PostMapping("/seats")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("seat:manage")
     @Operation(summary = "新增座位")
     public Result<Seat> addSeat(@RequestBody Seat seat) {
         try {
@@ -137,6 +146,7 @@ public class AdminController {
 
     @PutMapping("/seats/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("seat:manage")
     @Operation(summary = "修改座位信息")
     public Result<Seat> updateSeat(
             @Parameter(description = "座位ID") @PathVariable Integer id,
@@ -152,6 +162,7 @@ public class AdminController {
 
     @DeleteMapping("/seats/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("seat:manage")
     @Operation(summary = "删除座位")
     public Result<Void> deleteSeat(
             @Parameter(description = "座位ID") @PathVariable Integer id) {
@@ -165,6 +176,7 @@ public class AdminController {
 
     @PutMapping("/seats/{id}/status/{status}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("seat:manage")
     @Operation(summary = "更新座位状态")
     public Result<Void> updateSeatStatus(
             @Parameter(description = "座位ID") @PathVariable Integer id,
@@ -182,6 +194,7 @@ public class AdminController {
     // Admin account management
     @GetMapping("/accounts/admins")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:view")
     @Operation(summary = "获取所有管理员账号")
     public Result<List<Admin>> getAllAdmins() {
         try {
@@ -193,6 +206,7 @@ public class AdminController {
 
     @PostMapping("/accounts/admins")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:create")
     @Operation(summary = "新增管理员账号")
     public Result<Admin> addAdmin(@RequestBody Admin admin) {
         try {
@@ -204,6 +218,7 @@ public class AdminController {
 
     @PutMapping("/accounts/admins/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:update")
     @Operation(summary = "修改管理员账号")
     public Result<Admin> updateAdmin(
             @Parameter(description = "管理员ID") @PathVariable Integer id,
@@ -218,6 +233,7 @@ public class AdminController {
 
     @DeleteMapping("/accounts/admins/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:delete")
     @Operation(summary = "删除管理员账号")
     public Result<Void> deleteAdmin(
             @Parameter(description = "管理员ID") @PathVariable Integer id) {
@@ -232,6 +248,7 @@ public class AdminController {
     // Librarian account management
     @GetMapping("/accounts/librarians")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:view")
     @Operation(summary = "获取所有馆员账号")
     public Result<List<Librarian>> getAllLibrarians() {
         try {
@@ -243,6 +260,7 @@ public class AdminController {
 
     @PostMapping("/accounts/librarians")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:create")
     @Operation(summary = "新增馆员账号")
     public Result<Librarian> addLibrarian(@RequestBody Librarian librarian) {
         try {
@@ -254,6 +272,7 @@ public class AdminController {
 
     @PutMapping("/accounts/librarians/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:update")
     @Operation(summary = "修改馆员账号")
     public Result<Librarian> updateLibrarian(
             @Parameter(description = "馆员ID") @PathVariable Integer id,
@@ -268,6 +287,7 @@ public class AdminController {
 
     @DeleteMapping("/accounts/librarians/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("user:delete")
     @Operation(summary = "删除馆员账号")
     public Result<Void> deleteLibrarian(
             @Parameter(description = "馆员ID") @PathVariable Integer id) {

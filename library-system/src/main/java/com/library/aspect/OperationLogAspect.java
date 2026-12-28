@@ -21,6 +21,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @Aspect
 @Component
@@ -44,19 +45,23 @@ public class OperationLogAspect {
     @Around("logPointcut()")
     public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
         long startTime = System.currentTimeMillis();
-        Object result = joinPoint.proceed();
-        long costTime = System.currentTimeMillis() - startTime;
-
+        Throwable failure = null;
         try {
-            recordLog(joinPoint, costTime);
-        } catch (Exception e) {
-            log.error("记录操作日志失败", e);
+            return joinPoint.proceed();
+        } catch (Throwable e) {
+            failure = e;
+            throw e;
+        } finally {
+            long costTime = System.currentTimeMillis() - startTime;
+            try {
+                recordLog(joinPoint, costTime, failure);
+            } catch (Exception e) {
+                log.error("记录操作日志失败", e);
+            }
         }
-
-        return result;
     }
 
-    private void recordLog(ProceedingJoinPoint joinPoint, long costTime) {
+    private void recordLog(ProceedingJoinPoint joinPoint, long costTime, Throwable failure) {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         Method method = signature.getMethod();
         OperLog operLog = method.getAnnotation(OperLog.class);
@@ -69,12 +74,17 @@ public class OperationLogAspect {
 
         String username = "未知";
         String role = "未知";
+        Integer userId = null;
         String authHeader = request.getHeader("Authorization");
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             try {
                 username = jwtUtil.getUsernameFromToken(token);
                 role = jwtUtil.getRoleFromToken(token);
+                Object tokenUserId = jwtUtil.getAllClaimsFromToken(token).get("userId");
+                if (tokenUserId instanceof Integer id) {
+                    userId = id;
+                }
             } catch (Exception e) {
                 log.warn("解析JWT token失败", e);
             }
@@ -84,14 +94,42 @@ public class OperationLogAspect {
         String detail = buildDetail(joinPoint, signature, costTime);
 
         OperationLog logEntity = new OperationLog();
+        logEntity.setUserId(userId);
         logEntity.setUsername(username);
         logEntity.setRole(role);
         logEntity.setModule(operLog.module());
         logEntity.setAction(operLog.action());
         logEntity.setDetail(detail);
         logEntity.setIp(getClientIp(request));
+        logEntity.setRequestId(resolveRequestId(request));
+        logEntity.setResult(failure == null ? "SUCCESS" : "FAILURE");
+        logEntity.setTargetType(joinPoint.getSignature().getDeclaringType().getSimpleName());
+        logEntity.setTargetId(resolveTargetId(signature, joinPoint.getArgs()));
+        if (failure != null) {
+            String message = failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage();
+            logEntity.setErrorMessage(message.length() > 500 ? message.substring(0, 500) : message);
+        }
 
         operationLogService.saveLog(logEntity);
+    }
+
+    private String resolveRequestId(HttpServletRequest request) {
+        String requestId = request.getHeader("X-Request-ID");
+        return requestId == null || requestId.isBlank() ? UUID.randomUUID().toString() : requestId;
+    }
+
+    private String resolveTargetId(MethodSignature signature, Object[] args) {
+        String[] names = signature.getParameterNames();
+        if (names == null || args == null) {
+            return null;
+        }
+        for (int i = 0; i < names.length && i < args.length; i++) {
+            String name = names[i].toLowerCase();
+            if (args[i] != null && (name.equals("id") || name.endsWith("id"))) {
+                return String.valueOf(args[i]);
+            }
+        }
+        return null;
     }
 
     private String buildDetail(ProceedingJoinPoint joinPoint, MethodSignature signature, long costTime) {

@@ -1,6 +1,7 @@
 package com.library.controller;
 
 import com.library.annotation.OperLog;
+import com.library.annotation.RequirePermission;
 import com.library.dto.Result;
 import com.library.dto.SeatCheckinRequest;
 import com.library.dto.SeatCheckoutRequest;
@@ -75,6 +76,7 @@ public class SeatCheckinController {
      */
     @PostMapping("/checkin")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
+    @RequirePermission("seat:checkin")
     @OperLog(module = "座位签到", action = "签到")
     @Operation(summary = "座位签到", description = "对已预约的座位进行签到")
     public Result<SeatCheckin> checkin(@Valid @RequestBody SeatCheckinRequest request) {
@@ -91,6 +93,7 @@ public class SeatCheckinController {
      */
     @PostMapping("/checkout")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
+    @RequirePermission("seat:checkin")
     @OperLog(module = "座位签到", action = "签退")
     @Operation(summary = "座位签退", description = "结束座位使用，签退离座")
     public Result<SeatCheckin> checkout(@Valid @RequestBody SeatCheckoutRequest request) {

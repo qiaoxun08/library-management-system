@@ -3,6 +3,7 @@ package com.library.controller;
 import com.library.dto.Result;
 import com.library.entity.Seat;
 import com.library.service.SeatService;
+import com.library.annotation.RequirePermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -87,6 +88,7 @@ public class SeatController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
+    @RequirePermission("seat:manage")
     @Operation(summary = "新增座位")
     public Result<Seat> addSeat(@RequestBody Seat seat) {
         try {
@@ -99,6 +101,7 @@ public class SeatController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
+    @RequirePermission("seat:manage")
     @Operation(summary = "更新座位信息")
     public Result<Seat> updateSeat(
             @Parameter(description = "座位ID") @PathVariable Integer id,
@@ -114,6 +117,7 @@ public class SeatController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("seat:manage")
     @Operation(summary = "删除座位")
     public Result<Void> deleteSeat(
             @Parameter(description = "座位ID") @PathVariable Integer id) {
@@ -127,6 +131,7 @@ public class SeatController {
 
     @PutMapping("/{id}/status/{status}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
+    @RequirePermission("seat:manage")
     @Operation(summary = "更新座位状态")
     public Result<Void> updateSeatStatus(
             @Parameter(description = "座位ID") @PathVariable Integer id,

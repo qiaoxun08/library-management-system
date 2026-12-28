@@ -7,6 +7,7 @@ import com.library.entity.Reservation;
 import com.library.mapper.ReaderMapper;
 import com.library.service.ReservationService;
 import com.library.annotation.OperLog;
+import com.library.annotation.RequirePermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -112,6 +113,7 @@ public class ReservationController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
+    @RequirePermission(value = "seat:reserve,borrow:create", allRequired = false)
     @OperLog(module = "预约管理", action = "创建预约")
     @Operation(summary = "创建预约", description = "创建座位预约，READER角色自动使用当前用户身份")
     public Result<Reservation> addReservation(@RequestBody Reservation reservation) {
@@ -152,6 +154,7 @@ public class ReservationController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
+    @RequirePermission(value = "seat:reserve,borrow:create", allRequired = false)
     @OperLog(module = "预约管理", action = "取消预约")
     @Operation(summary = "取消预约", description = "取消已有的预约，读者只能取消自己的预约")
     public Result<Void> deleteReservation(
@@ -185,6 +188,7 @@ public class ReservationController {
 
     @PutMapping("/{id}/status/{status}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
+    @RequirePermission(value = "borrow:approve,seat:manage", allRequired = false)
     @OperLog(module = "预约管理", action = "审批预约")
     @Operation(summary = "审批预约", description = "更新预约状态（审批通过/拒绝）")
     public Result<Void> updateReservationStatus(

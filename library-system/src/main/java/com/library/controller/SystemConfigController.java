@@ -1,6 +1,7 @@
 package com.library.controller;
 
 import com.library.annotation.OperLog;
+import com.library.annotation.RequirePermission;
 import com.library.dto.Result;
 import com.library.dto.SystemConfigUpdateRequest;
 import com.library.entity.SystemConfig;
@@ -46,6 +47,7 @@ public class SystemConfigController {
      */
     @PutMapping
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("config:update")
     @OperLog(module = "系统配置", action = "更新参数")
     @Operation(summary = "批量更新配置", description = "批量更新系统配置参数，前端发送key-value对象")
     public Result<Void> batchUpdateConfig(@Valid @RequestBody SystemConfigUpdateRequest request) {

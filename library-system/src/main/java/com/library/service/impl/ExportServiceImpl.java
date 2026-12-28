@@ -190,7 +190,7 @@ public class ExportServiceImpl implements ExportService {
         try (SXSSFWorkbook workbook = new SXSSFWorkbook(100);
              OutputStream out = response.getOutputStream()) {
             Sheet sheet = workbook.createSheet("操作日志");
-            String[] headers = {"ID", "用户", "角色", "模块", "操作", "详情", "IP", "时间"};
+            String[] headers = {"ID", "用户", "角色", "模块", "操作", "详情", "IP", "请求ID", "结果", "对象类型", "对象ID", "错误信息", "时间"};
             writeHeader(sheet, headers);
 
             int rowIdx = 1;
@@ -203,7 +203,12 @@ public class ExportServiceImpl implements ExportService {
                 row.createCell(4).setCellValue(log.getAction() != null ? log.getAction() : "");
                 row.createCell(5).setCellValue(log.getDetail() != null ? log.getDetail() : "");
                 row.createCell(6).setCellValue(log.getIp() != null ? log.getIp() : "");
-                row.createCell(7).setCellValue(formatDateTime(log.getCreateTime()));
+                row.createCell(7).setCellValue(log.getRequestId() != null ? log.getRequestId() : "");
+                row.createCell(8).setCellValue(log.getResult() != null ? log.getResult() : "");
+                row.createCell(9).setCellValue(log.getTargetType() != null ? log.getTargetType() : "");
+                row.createCell(10).setCellValue(log.getTargetId() != null ? log.getTargetId() : "");
+                row.createCell(11).setCellValue(log.getErrorMessage() != null ? log.getErrorMessage() : "");
+                row.createCell(12).setCellValue(formatDateTime(log.getCreateTime()));
             }
             workbook.write(out);
         }
@@ -277,7 +282,7 @@ public class ExportServiceImpl implements ExportService {
         response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(filename + ".csv", StandardCharsets.UTF_8));
 
         try (CSVWriter writer = new CSVWriter(new OutputStreamWriter(response.getOutputStream(), StandardCharsets.UTF_8))) {
-            writer.writeNext(new String[]{"ID", "用户", "角色", "模块", "操作", "详情", "IP", "时间"});
+            writer.writeNext(new String[]{"ID", "用户", "角色", "模块", "操作", "详情", "IP", "请求ID", "结果", "对象类型", "对象ID", "错误信息", "时间"});
             for (OperationLog log : data) {
                 writer.writeNext(new String[]{
                         String.valueOf(log.getId()),
@@ -287,6 +292,11 @@ public class ExportServiceImpl implements ExportService {
                         csvSafe(log.getAction() != null ? log.getAction() : ""),
                         csvSafe(log.getDetail() != null ? log.getDetail() : ""),
                         log.getIp() != null ? log.getIp() : "",
+                        csvSafe(log.getRequestId() != null ? log.getRequestId() : ""),
+                        csvSafe(log.getResult() != null ? log.getResult() : ""),
+                        csvSafe(log.getTargetType() != null ? log.getTargetType() : ""),
+                        csvSafe(log.getTargetId() != null ? log.getTargetId() : ""),
+                        csvSafe(log.getErrorMessage() != null ? log.getErrorMessage() : ""),
                         formatDateTime(log.getCreateTime())
                 });
             }

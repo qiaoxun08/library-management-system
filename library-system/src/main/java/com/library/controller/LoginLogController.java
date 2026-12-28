@@ -1,6 +1,7 @@
 package com.library.controller;
 
 import com.library.dto.Result;
+import com.library.annotation.RequirePermission;
 import com.library.entity.LoginLog;
 import com.library.mapper.LoginLogMapper;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,6 +31,7 @@ public class LoginLogController {
      */
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
+    @RequirePermission("log:view")
     @Operation(summary = "分页获取登录日志")
     public Result<Map<String, Object>> getLoginLogs(
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") int page,
