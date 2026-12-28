@@ -65,6 +65,13 @@ class ReservationServiceTest {
         testReader.setReaderId("2024001");
     }
 
+    private void mockLockExecution() {
+        doAnswer(invocation -> {
+            RedisLockService.LockAction<?> action = invocation.getArgument(2);
+            return action.execute();
+        }).when(redisLockService).executeWithLock(anyString(), anyLong(), any(RedisLockService.LockAction.class));
+    }
+
     // ==================== 查询测试 ====================
 
     @Test
@@ -136,6 +143,7 @@ class ReservationServiceTest {
         when(blacklistService.isBlacklisted(1)).thenReturn(false);
         when(reservationMapper.findByBookId(1)).thenReturn(Collections.emptyList());
         when(reservationMapper.insert(any(Reservation.class))).thenReturn(1);
+        mockLockExecution();
 
         Reservation result = reservationService.addReservation(reservation);
 
@@ -172,6 +180,7 @@ class ReservationServiceTest {
         when(readerMapper.findById(1)).thenReturn(testReader);
         when(blacklistService.isBlacklisted(1)).thenReturn(false);
         when(reservationMapper.findByBookId(1)).thenReturn(List.of(existing));
+        mockLockExecution();
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> reservationService.addReservation(reservation));

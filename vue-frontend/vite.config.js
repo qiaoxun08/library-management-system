@@ -40,6 +40,18 @@ export default defineConfig({
       }
     })
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/echarts')) return 'charts';
+          if (id.includes('node_modules/element-plus') || id.includes('node_modules/@element-plus')) return 'ui';
+          if (id.includes('node_modules/vue') || id.includes('node_modules/axios')) return 'vendor';
+          return undefined;
+        }
+      }
+    }
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

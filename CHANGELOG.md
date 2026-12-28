@@ -4,6 +4,16 @@
 
 ---
 
+## v7.4 — Open-source quality pass
+
+- Rewrote the README around product value, role flows, architecture, quality, and adoption.
+- Added original dashboard and role-flow visuals.
+- Added `README_EN.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, `SECURITY.md`, and `CODE_OF_CONDUCT.md`.
+- Added GitHub issue templates, pull request template, Dependabot, and backend/frontend CI.
+- Upgraded Lombok for modern JDK compatibility.
+- Fixed reservation unit tests to exercise the real distributed-lock execution path.
+- Split frontend vendor, UI, and chart bundles to improve production loading.
+
 ## v7.3 (2026-09-14) — 深度溢出审计：文字超出边框清零
 
 ### 🔍 新审计工具 overflow_audit.py（针对"肉眼可见但扫样式漏掉"的问题）

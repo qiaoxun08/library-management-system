@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 500">
+  <rect width="1400" height="500" rx="30" fill="#17202a"/>
+  <text x="58" y="78" fill="#8ed7b3" font-family="Arial" font-size="22" letter-spacing="5">ONE FLOW, THREE ROLES</text>
+  <g font-family="Arial">
+    <g transform="translate(60 145)"><rect width="260" height="190" rx="24" fill="#e96b5b"/><text x="28" y="60" fill="#17202a" font-size="18" font-weight="700">READER</text><text x="28" y="108" fill="#17202a" font-size="30" font-weight="700">Discover</text><text x="28" y="150" fill="#17202a" font-size="16">search • borrow • reserve</text></g>
+    <path d="M350 240h80" stroke="#8ed7b3" stroke-width="5"/><path d="M420 228l20 12-20 12" fill="none" stroke="#8ed7b3" stroke-width="5"/>
+    <g transform="translate(450 145)"><rect width="260" height="190" rx="24" fill="#8ed7b3"/><text x="28" y="60" fill="#17202a" font-size="18" font-weight="700">LIBRARIAN</text><text x="28" y="108" fill="#17202a" font-size="30" font-weight="700">Operate</text><text x="28" y="150" fill="#17202a" font-size="16">lend • return • approve</text></g>
+    <path d="M740 240h80" stroke="#8ed7b3" stroke-width="5"/><path d="M810 228l20 12-20 12" fill="none" stroke="#8ed7b3" stroke-width="5"/>
+    <g transform="translate(840 145)"><rect width="260" height="190" rx="24" fill="#f4c95d"/><text x="28" y="60" fill="#17202a" font-size="18" font-weight="700">ADMIN</text><text x="28" y="108" fill="#17202a" font-size="30" font-weight="700">Understand</text><text x="28" y="150" fill="#17202a" font-size="16">audit • configure • analyze</text></g>
+  </g>
+  <text x="60" y="432" fill="#b9c8c0" font-family="Arial" font-size="20">A coherent operating model instead of disconnected screens.</text>
+</svg>
