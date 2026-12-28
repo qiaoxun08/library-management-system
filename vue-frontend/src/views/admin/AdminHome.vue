@@ -56,6 +56,35 @@
       </div>
     </div>
 
+    <section class="risk-overview">
+      <div class="section-header">
+        <h3>风险与审计概览</h3>
+        <el-button text type="primary" @click="$router.push('/admin/logs')">查看审计</el-button>
+      </div>
+      <div class="risk-grid">
+        <button class="risk-item danger" type="button" @click="$router.push('/admin/fine-management')">
+          <el-icon><Warning /></el-icon>
+          <strong>{{ stats.overdueBooks || 0 }}</strong>
+          <span>逾期图书</span>
+        </button>
+        <button class="risk-item warning" type="button" @click="$router.push('/admin/reservation-approval')">
+          <el-icon><Calendar /></el-icon>
+          <strong>{{ pendingReservations }}</strong>
+          <span>待审批预约</span>
+        </button>
+        <button class="risk-item info" type="button" @click="$router.push('/admin/books')">
+          <el-icon><Reading /></el-icon>
+          <strong>{{ stats.availableBooks || 0 }}</strong>
+          <span>可借库存</span>
+        </button>
+        <button class="risk-item success" type="button" @click="$router.push('/admin/seats')">
+          <el-icon><Place /></el-icon>
+          <strong>{{ stats.availableSeats || 0 }}</strong>
+          <span>空闲座位</span>
+        </button>
+      </div>
+    </section>
+
     <div class="quick-actions">
       <h3>{{ $t('admin.dashboard.quickActions') }}</h3>
       <div class="action-grid">
@@ -123,6 +152,10 @@ export default {
       if (hour < 17) return this.$t('admin.dashboard.greeting.afternoon')
       if (hour < 19) return this.$t('admin.dashboard.greeting.evening')
       return this.$t('admin.dashboard.greeting.night')
+    },
+    pendingReservations() {
+      const byStatus = this.stats.reservationsByStatus || {}
+      return byStatus[0] ?? byStatus['0'] ?? 0
     }
   },
   mounted() {
@@ -197,6 +230,26 @@ export default {
   gap: 16px;
   margin-bottom: 24px;
 }
+
+.risk-overview {
+  background: white; border-radius: 10px; padding: 20px 24px;
+  box-shadow: 0 2px 12px rgba(44,62,80,0.04); margin-bottom: 16px;
+}
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.section-header h3 { margin: 0; font-size: 16px; }
+.risk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.risk-item {
+  display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; gap: 2px 10px;
+  align-items: center; padding: 14px; border-radius: 8px; text-align: left; cursor: pointer;
+  border: 1px solid var(--el-border-color-lighter); background: var(--el-fill-color-extra-light);
+}
+.risk-item .el-icon { grid-row: 1 / 3; font-size: 22px; }
+.risk-item strong { font-size: 22px; }
+.risk-item span { color: var(--el-text-color-secondary); font-size: 12px; }
+.risk-item.danger .el-icon { color: var(--el-color-danger); }
+.risk-item.warning .el-icon { color: var(--el-color-warning); }
+.risk-item.info .el-icon { color: var(--el-color-primary); }
+.risk-item.success .el-icon { color: var(--el-color-success); }
 
 .stat-card {
   background: white;

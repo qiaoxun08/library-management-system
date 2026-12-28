@@ -125,3 +125,53 @@
   --glass-border: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
   --glass-shadow: 0 8px 32px rgba(44, 62, 80, 0.14);
 }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --el-color-primary: #9BB5CA;
+    --el-color-primary-light-3: #7F9EB8;
+    --el-color-primary-light-5: #66869F;
+    --el-color-primary-light-7: #4C677D;
+    --el-color-primary-light-8: #3C5366;
+    --el-color-primary-light-9: #2B3D4B;
+    --el-color-primary-dark-2: #B8CCDB;
+    --el-text-color-primary: #F2F4F7;
+    --el-text-color-regular: #D5DAE2;
+    --el-text-color-secondary: #AAB4C0;
+    --el-text-color-placeholder: #7E8996;
+    --el-text-color-disabled: #59636F;
+    --el-border-color: #46515E;
+    --el-border-color-light: #39434E;
+    --el-border-color-lighter: #303943;
+    --el-border-color-extra-light: #272F37;
+    --el-border-color-dark: #586574;
+    --el-bg-color: #20262D;
+    --el-bg-color-page: #171C22;
+    --el-bg-color-overlay: #252C34;
+    --el-fill-color: #2B333C;
+    --el-fill-color-light: #303943;
+    --el-fill-color-lighter: #35404A;
+    --el-fill-color-extra-light: #252D35;
+    --el-fill-color-blank: #20262D;
+    --el-fill-color-dark: #1B2127;
+    --sidebar-bg: #151A20;
+    --sidebar-title-bg: #101419;
+    --sidebar-text: rgba(255, 255, 255, 0.84);
+    --sidebar-text-active: #D4956B;
+    --glass-bg: rgba(37, 44, 52, 0.92);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --glass-border: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.32);
+  }
+
+  body,
+  .el-card,
+  .el-table,
+  .el-dialog,
+  .el-dropdown-menu,
+  .el-picker-panel {
+    background: var(--el-bg-color);
+    color: var(--el-text-color-regular);
+  }
+}

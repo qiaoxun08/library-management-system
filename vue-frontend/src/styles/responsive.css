@@ -42,6 +42,10 @@
     grid-template-columns: 24px minmax(0, 1fr) 20px;
   }
 
+  .risk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .queue-meta,
   .due-date {
     grid-column: 2 / 3;
