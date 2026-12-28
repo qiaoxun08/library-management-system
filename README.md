@@ -1,86 +1,84 @@
 # Library Management System — Spring Boot + Vue
 
-[![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)](https://openjdk.org/) [![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](https://vuejs.org/)
+[![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)](https://openjdk.org/)
+[![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](https://vuejs.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6db33f?logo=springboot)](https://spring.io/projects/spring-boot)
+[![中文文档](https://img.shields.io/badge/文档-中文-2f74c0)](README.md)
 
-> **让图书、座位、借阅、书评和运营数据在一套系统里协同工作。**
+> **把图书、座位、借阅、预约、书评和运营审计，做成一套真正可运行的高校图书馆产品。**
 
-一个面向高校图书馆场景的全栈管理系统：Spring Boot 提供稳定的服务端能力，Vue 3 提供管理员、图书管理员和读者三套清晰的角色体验。
+面向高校图书馆场景的全栈管理系统。它不是一组孤立的 CRUD 页面，而是围绕**读者、图书管理员、管理员**三种角色组织起来的业务工作台。
 
-![Library dashboard preview](assets/library-dashboard.svg)
+![Library Management System product preview](assets/library-dashboard.svg)
 
 ## 为什么值得看
 
-- **业务闭环完整**：图书、借阅、预约、座位、书评、通知、罚款、黑名单和审计日志形成一套可运行的业务系统。
-- **角色边界清晰**：管理员、图书管理员、读者各自拥有独立入口、权限和操作路径。
-- **工程结构完整**：Spring Boot + MyBatis + MySQL + Redis + Vue 3 + Element Plus + ECharts。
-- **质量基线可验证**：后端测试、Docker Compose、Flyway、RBAC、JWT、XSS 防护、操作日志、健康检查和导入导出均有明确入口。
-- **适合继续演进**：模块边界清晰，可以继续扩展推荐、预约、统计、开放 API 或移动端。
+- **业务闭环完整**：图书、借阅、预约、座位、书评、通知、罚款、黑名单和审计日志形成一条可运行的业务链。
+- **角色工作台清晰**：读者看任务和到期提醒，图书管理员处理待办队列，管理员看风险、库存和审计。
+- **工程边界明确**：Spring Boot + MyBatis + MySQL + Redis + Vue 3 + Element Plus + ECharts。
+- **质量可验证**：Flyway 迁移、RBAC、JWT、请求追踪、健康检查、备份恢复、测试和 CI 都有明确入口。
+- **适合继续演进**：领域服务、Mapper、权限矩阵和 API 契约已拆开，可继续扩展移动端、开放 API、推荐和智能座位。
 
-## 产品能力
+## 产品总览
 
-### 读者
+| 角色 | 首要任务 | 工作台重点 |
+|---|---|---|
+| 读者 | 找书、借还、座位、书评 | 可借图书、待取预约、到期借阅、座位签到、罚款与通知 |
+| 图书管理员 | 高频办理与异常处理 | 待处理借还、预约审批、逾期跟进、罚款队列、异常借阅 |
+| 管理员 | 运营与治理 | 借阅趋势、座位利用率、逾期风险、库存异常、账号与审计 |
 
-- 搜索图书、借书、还书、续借和预约
-- 预约座位、签到、签退和查看座位时间线
-- 发布书评、点赞、回复和关注读者
-- 查看借阅历史并导出个人记录
-- 接收催还、罚款和预约到书通知
-- 切换中文 / English
+## 三条核心流程
 
-### 图书管理员
+![Reader, librarian and administrator workflow](assets/library-flow.svg)
 
-- 办理借书、还书和续借
-- 审批图书预约
-- 处理罚款和异常借阅
+### 读者：从发现到归还
 
-### 管理员
+```text
+搜索图书 → 借阅 → 续借/归还 → 罚款处理
+    └──────→ 图书预约 → 馆员审批 → 取书
+    └──────→ 座位预约 → 签到 → 签退/超时释放
+    └──────→ 书评、点赞、回复、关注
+```
 
-- 管理图书、读者、座位和黑名单
-- 批量上下架、导入和导出图书
-- 配置借阅天数、罚款规则和推荐参数
-- 查看仪表盘、借阅趋势、座位热力图和运营数据
-- 审查操作日志和登录日志
+### 图书管理员：从待办到闭环
 
-## 一条业务流
+```text
+工作队列 → 办理借还/续借 → 处理逾期与罚款
+          → 审批图书预约 → 审批座位预约
+          → 处理异常借阅 → 留下操作审计
+```
 
-![Library role flow](assets/library-flow.svg)
+### 管理员：从数据到治理
 
-`Reader → Librarian → Admin` 不是三个孤立页面，而是一条完整的业务链：
-
-1. 读者发现资源并发起借阅、预约或评论。
-2. 图书管理员完成业务动作和异常处理。
-3. 管理员配置规则、观察数据并审计系统行为。
+```text
+运营概览 → 借阅趋势/座位利用率/逾期风险
+          → 图书/读者/座位/账号管理
+          → 规则配置/黑名单/日志审查/数据导出
+```
 
 ## 技术栈
 
 ### 后端
 
-- Java 17
-- Spring Boot 3.5
-- Spring Security 6 + JWT
-- MyBatis + MySQL 8
-- Redis：验证码、缓存、分布式锁
-- Apache POI / OpenCSV：导入导出
-- springdoc-openapi：API 文档
-- AES TypeHandler：字段级加密
+- Java 17、Spring Boot 3.5、Spring Security、JWT
+- MyBatis、MySQL 8、Redis
+- Flyway 版本化数据库迁移
+- Apache POI、OpenCSV、springdoc-openapi
+- 条件状态更新、数据库约束、分布式锁、幂等处理
 
 ### 前端
 
-- Vue 3 + Vue Router + Vuex
-- Element Plus
-- ECharts
-- vue-i18n
-- Vite + PWA
+- Vue 3、Vue Router、Vuex、Vue I18n
+- Element Plus、ECharts、Vite、PWA
+- 响应式布局、Light/Dark、键盘焦点、减少动态效果支持
 
-### 交付
+### 部署与运维
 
-- Docker / Docker Compose
-- Flyway 管理的版本化数据库迁移
-- 24 个 Controller
-- 25 个 Service 接口
-- 24 个 Mapper
-- 32 个前端页面
-- 18 个后端测试类
+- Docker Compose 一键启动
+- `/api/health`、`/api/ready`、`/api/version`
+- 备份、恢复、健康检查、性能冒烟和统一验证脚本
 
 ## 快速开始
 
@@ -88,7 +86,7 @@
 
 ```bash
 cp .env.example .env
-# 配置数据库、Redis、JWT、AES 和首次管理员账号
+# 填写数据库、Redis、JWT、AES 和首次管理员账号
 docker compose up -d
 ```
 
@@ -96,68 +94,78 @@ docker compose up -d
 
 - 前端：`http://localhost`
 - 后端 API：`http://localhost:8080/api`
-- Swagger：本地手动启动时可用
+- API 文档：本地开发环境可访问 springdoc 页面
 
-### 运维检查与备份
-
-```bash
-./scripts/check-health.sh
-RUNS=20 ./scripts/perf-smoke.sh
-./scripts/backup-mysql.sh
-
-# 恢复会替换当前数据库；执行前自动生成 pre-restore 快照
-RESTORE_CONFIRM=RESTORE ./scripts/restore-mysql.sh backups/<file>.sql.gz
-```
+首次管理员只从环境变量创建，仓库不保存默认密码、真实读者数据或数据库地址。
 
 ### 手动运行
 
 ```bash
-# 1. 启动 MySQL 和 Redis；后端启动时由 Flyway 自动迁移数据库
-redis-server
-
-# 2. 启动后端
+# MySQL 与 Redis 就绪后，启动后端
 cd library-system
 export SPRING_DATASOURCE_PASSWORD=...
 export JWT_SECRET=$(openssl rand -base64 48)
 mvn spring-boot:run
 
-# 3. 启动前端
+# 启动前端
 cd ../vue-frontend
 npm install
 npm run dev
 ```
 
-## 项目结构
-
-```text
-library-management-system/
-├── library-system/       # Spring Boot 后端
-├── vue-frontend/         # Vue 3 前端
-├── sql/                  # 迁移说明；实际迁移位于后端 resources/db/migration
-├── docker-compose.yml    # 一键部署
-├── ARCHITECTURE.md       # 架构和边界说明
-└── docs/                 # 审计和工程文档
-```
-
-## 质量与安全
-
-- 后端权限采用 RBAC + JWT；细粒度权限矩阵仍在逐步收敛。
-- 数据库迁移由 Flyway 管理，关键状态更新采用条件写入和数据库约束。
-- 健康检查提供 `/api/health`、`/api/ready` 和 `/api/version`。
-- `.env`、密钥、真实数据和生产地址不进入仓库。
-- 提交前运行：
+## 质量与验证
 
 ```bash
 ./scripts/validate.sh
 ```
 
-## 文档
+当前验证基线：
 
-- [ARCHITECTURE.md](ARCHITECTURE.md)
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [SECURITY.md](SECURITY.md)
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- [CHANGELOG.md](CHANGELOG.md)
+- 后端 117 个测试通过，5 个并发/环境测试暂跳过。
+- 前端 3 个工具测试通过，生产构建通过。
+- 前端生产依赖审计：`npm audit --omit=dev --audit-level=high` 通过。
+- Flyway 迁移链：8 个版本文件，迁移安全检查通过。
+- Docker Compose 配置检查通过。
+
+完整 Maven 依赖扫描仍有 Spring Framework 6.x / Spring Security 6.x 的上游安全项，详见 [依赖扫描记录](docs/DEPENDENCY_SCAN.md)。这些升级需要单独的 Spring Boot 4 迁移，不应通过强制覆盖依赖来绕过。
+
+## 项目结构
+
+```text
+library-management-system/
+├── library-system/                         # Spring Boot 后端
+│   ├── src/main/java/com/library/          # controller / service / mapper / domain
+│   └── src/main/resources/db/migration/    # Flyway V1-V8
+├── vue-frontend/                           # Vue 3 前端
+│   ├── src/views/                          # 三类角色工作台
+│   └── tests/                              # 前端工具测试
+├── scripts/                                # 验证、备份、恢复、健康和性能脚本
+├── assets/                                 # README 展示图
+├── docs/                                   # API、RBAC、架构和安全文档
+├── docker-compose.yml
+└── README_EN.md
+```
+
+## 文档入口
+
+- [架构说明](ARCHITECTURE.md)
+- [API 契约基线](docs/API_CONTRACT.md)
+- [RBAC 权限矩阵](docs/RBAC_MATRIX.md)
+- [依赖安全扫描](docs/DEPENDENCY_SCAN.md)
+- [贡献指南](CONTRIBUTING.md)
+- [安全策略](SECURITY.md)
+- [变更记录](CHANGELOG.md)
+- [English README](README_EN.md)
+
+## 贡献
+
+欢迎提交 issue、功能建议和小步可审的 PR。提交前请运行：
+
+```bash
+./scripts/validate.sh
+```
+
+请不要提交真实学校、真实读者、真实借阅记录、密码、私有配置、数据库地址或未经脱敏的截图。
 
 ## License
 

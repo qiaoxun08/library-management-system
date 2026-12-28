@@ -1,12 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 500">
-  <rect width="1400" height="500" rx="30" fill="#17202a"/>
-  <text x="58" y="78" fill="#8ed7b3" font-family="Arial" font-size="22" letter-spacing="5">ONE FLOW, THREE ROLES</text>
-  <g font-family="Arial">
-    <g transform="translate(60 145)"><rect width="260" height="190" rx="24" fill="#e96b5b"/><text x="28" y="60" fill="#17202a" font-size="18" font-weight="700">READER</text><text x="28" y="108" fill="#17202a" font-size="30" font-weight="700">Discover</text><text x="28" y="150" fill="#17202a" font-size="16">search • borrow • reserve</text></g>
-    <path d="M350 240h80" stroke="#8ed7b3" stroke-width="5"/><path d="M420 228l20 12-20 12" fill="none" stroke="#8ed7b3" stroke-width="5"/>
-    <g transform="translate(450 145)"><rect width="260" height="190" rx="24" fill="#8ed7b3"/><text x="28" y="60" fill="#17202a" font-size="18" font-weight="700">LIBRARIAN</text><text x="28" y="108" fill="#17202a" font-size="30" font-weight="700">Operate</text><text x="28" y="150" fill="#17202a" font-size="16">lend • return • approve</text></g>
-    <path d="M740 240h80" stroke="#8ed7b3" stroke-width="5"/><path d="M810 228l20 12-20 12" fill="none" stroke="#8ed7b3" stroke-width="5"/>
-    <g transform="translate(840 145)"><rect width="260" height="190" rx="24" fill="#f4c95d"/><text x="28" y="60" fill="#17202a" font-size="18" font-weight="700">ADMIN</text><text x="28" y="108" fill="#17202a" font-size="30" font-weight="700">Understand</text><text x="28" y="150" fill="#17202a" font-size="16">audit • configure • analyze</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620" role="img" aria-labelledby="title desc">
+  <title id="title">Three-role library workflow</title>
+  <desc id="desc">Illustrative flow connecting reader, librarian and administrator workspaces. Synthetic workflow only.</desc>
+  <rect width="1600" height="620" fill="#24323d"/>
+  <text x="76" y="82" fill="#d4956b" font-family="Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="3">ONE PRODUCT · THREE WORKSPACES</text>
+  <text x="76" y="136" fill="#fffdf8" font-family="Arial, sans-serif" font-size="42" font-weight="700">A coherent operating model.</text>
+  <text x="76" y="176" fill="#b9c5c9" font-family="Arial, sans-serif" font-size="18">Each role sees the next action, not another disconnected screen.</text>
+
+  <g transform="translate(76 238)">
+    <rect width="406" height="238" rx="24" fill="#f2e9eb" stroke="#d7b9bf" stroke-width="2"/>
+    <rect x="28" y="28" width="74" height="28" rx="14" fill="#a85454"/>
+    <text x="44" y="47" fill="#fffdf8" font-family="Arial, sans-serif" font-size="12" font-weight="700">READER</text>
+    <text x="28" y="102" fill="#24323d" font-family="Arial, sans-serif" font-size="30" font-weight="700">Discover &amp; act</text>
+    <text x="28" y="145" fill="#6e5c61" font-family="Arial, sans-serif" font-size="16">Search books · borrow · reserve</text>
+    <text x="28" y="176" fill="#6e5c61" font-family="Arial, sans-serif" font-size="16">Check in · review · receive notices</text>
+    <circle cx="348" cy="47" r="18" fill="#fffdf8"/>
+    <path d="M339 47h18M348 38v18" stroke="#a85454" stroke-width="3" stroke-linecap="round"/>
   </g>
-  <text x="60" y="432" fill="#b9c8c0" font-family="Arial" font-size="20">A coherent operating model instead of disconnected screens.</text>
+
+  <path d="M518 357h112" stroke="#d4956b" stroke-width="7" stroke-linecap="round"/>
+  <path d="M620 340l22 17-22 17" fill="none" stroke="#d4956b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g transform="translate(674 238)">
+    <rect width="406" height="238" rx="24" fill="#fff2df" stroke="#ead1ad" stroke-width="2"/>
+    <rect x="28" y="28" width="112" height="28" rx="14" fill="#c18352"/>
+    <text x="43" y="47" fill="#fffdf8" font-family="Arial, sans-serif" font-size="12" font-weight="700">LIBRARIAN</text>
+    <text x="28" y="102" fill="#24323d" font-family="Arial, sans-serif" font-size="30" font-weight="700">Operate &amp; resolve</text>
+    <text x="28" y="145" fill="#876e54" font-family="Arial, sans-serif" font-size="16">Work queues · lend · return</text>
+    <text x="28" y="176" fill="#876e54" font-family="Arial, sans-serif" font-size="16">Approve · follow up · audit</text>
+    <circle cx="348" cy="47" r="18" fill="#fffdf8"/>
+    <path d="M339 47h18M348 38v18" stroke="#c18352" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <path d="M1116 357h112" stroke="#6b8f71" stroke-width="7" stroke-linecap="round"/>
+  <path d="M1218 340l22 17-22 17" fill="none" stroke="#6b8f71" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g transform="translate(1230 238)">
+    <rect width="294" height="238" rx="24" fill="#eef2eb" stroke="#cbd9c9" stroke-width="2"/>
+    <rect x="28" y="28" width="104" height="28" rx="14" fill="#6b8f71"/>
+    <text x="43" y="47" fill="#fffdf8" font-family="Arial, sans-serif" font-size="12" font-weight="700">ADMIN</text>
+    <text x="28" y="102" fill="#24323d" font-family="Arial, sans-serif" font-size="30" font-weight="700">Govern</text>
+    <text x="28" y="145" fill="#5d7062" font-family="Arial, sans-serif" font-size="16">Rules · accounts · risk</text>
+    <text x="28" y="176" fill="#5d7062" font-family="Arial, sans-serif" font-size="16">Trends · audit · exports</text>
+    <circle cx="238" cy="47" r="18" fill="#fffdf8"/>
+    <path d="M229 47h18M238 38v18" stroke="#6b8f71" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <rect x="76" y="532" width="1448" height="1" fill="#49606b"/>
+  <text x="76" y="574" fill="#b9c5c9" font-family="Arial, sans-serif" font-size="16">Synthetic workflow illustration · designed to clarify product scope</text>
 </svg>

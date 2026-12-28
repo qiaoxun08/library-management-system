@@ -1,28 +1,63 @@
-# Smart Library Management System
+# Library Management System — Spring Boot + Vue
 
-> A full-stack library operations platform for books, borrowing, seats, reviews, notifications, RBAC, and auditability.
+[![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)](https://openjdk.org/)
+[![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](https://vuejs.org/)
 
-[![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+> **A full-stack university library product for books, borrowing, reservations, seats, reviews, and operational auditability.**
 
-![Library dashboard preview](assets/library-dashboard.svg)
+This repository organizes the system around three real workflows: **reader**, **librarian**, and **administrator**. It combines a Spring Boot service layer with a Vue 3 role-based workspace instead of presenting disconnected CRUD screens.
 
-## Highlights
+![Library Management System product preview](assets/library-dashboard.svg)
 
-- Complete borrowing, reservation, seat, review, notification, fine, blacklist, and audit workflows.
-- Clear reader, librarian, and administrator experiences.
-- Spring Boot + Spring Security + MyBatis + MySQL + Redis.
-- Vue 3 + Element Plus + ECharts + vue-i18n.
-- Docker Compose, Flyway migrations, RBAC, JWT, XSS protection, health checks,
-  operation logs, import/export, and backend tests.
+## What is included
+
+- Borrowing, renewal, return, fines, book reservations, seat reservations, check-in/check-out, reviews, notifications, blacklist, and audit logs.
+- Role-specific workspaces for readers, librarians, and administrators.
+- Flyway migrations, RBAC, JWT, request correlation, health/readiness endpoints, conditional state updates, and database integrity constraints.
+- Docker Compose deployment, backup/recovery scripts, production dependency auditing, and CI checks.
+
+## Role workflows
+
+![Reader, librarian and administrator workflow](assets/library-flow.svg)
+
+| Role | Primary work | Workspace focus |
+|---|---|---|
+| Reader | Discover, borrow, reserve, review | Due dates, pending reservations, seat check-in, fines, notifications |
+| Librarian | Operate and resolve exceptions | Borrow/return queue, approvals, overdue follow-up, fines |
+| Administrator | Govern and understand operations | Trends, utilization, risk, inventory, accounts, audit |
 
 ## Quick start
 
 ```bash
 cp .env.example .env
+# Fill in database, Redis, JWT, AES, and first-admin values
 docker compose up -d
 ```
 
-See `README.md` for manual setup, database migrations, architecture, and contribution guidelines.
+- Frontend: `http://localhost`
+- API: `http://localhost:8080/api`
+
+The first administrator is created only from environment variables. The repository does not include default passwords, real reader data, private configuration, or production database addresses.
+
+## Validate
+
+```bash
+./scripts/validate.sh
+```
+
+The validation baseline includes backend tests, frontend tests and production build, production npm audit, Flyway migration safety checks, shell syntax checks, and Docker Compose configuration validation.
+
+## Documentation
+
+- [Chinese README](README.md)
+- [Architecture](ARCHITECTURE.md)
+- [API contract baseline](docs/API_CONTRACT.md)
+- [RBAC matrix](docs/RBAC_MATRIX.md)
+- [Dependency scan](docs/DEPENDENCY_SCAN.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
 
 ## License
 
