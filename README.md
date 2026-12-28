@@ -80,7 +80,7 @@
 - 25 个 Service 接口
 - 24 个 Mapper
 - 32 个前端页面
-- 15 个后端测试类
+- 18 个后端测试类
 
 ## 快速开始
 
@@ -147,8 +147,7 @@ library-management-system/
 - 提交前运行：
 
 ```bash
-cd library-system && JAVA_HOME=$(/usr/libexec/java_home -v 17) mvn test
-cd ../vue-frontend && npm run build
+./scripts/validate.sh
 ```
 
 ## 文档

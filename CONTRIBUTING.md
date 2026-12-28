@@ -5,7 +5,7 @@
 - Keep the change focused on one behavior or capability.
 - Preserve role permissions and API contracts.
 - Add or update tests for backend behavior.
-- Run backend tests and frontend build locally.
+- Run `./scripts/validate.sh` before opening the PR.
 - Never commit secrets, production URLs, real user data, or database dumps.
 
 ## Review checklist
