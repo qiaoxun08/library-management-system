@@ -1,5 +1,6 @@
 package com.library.service;
 
+import com.library.dto.PageResponse;
 import java.util.Map;
 
 /**
@@ -19,7 +20,7 @@ public interface BookReviewService {
     /**
      * 分页获取图书评论
      */
-    Map<String, Object> getBookReviews(Integer bookId, int page, int size);
+    PageResponse<Map<String, Object>> getBookReviews(Integer bookId, int page, int size);
 
     /**
      * 获取读者的所有评论

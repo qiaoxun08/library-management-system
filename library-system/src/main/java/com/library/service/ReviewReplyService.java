@@ -1,5 +1,6 @@
 package com.library.service;
 
+import com.library.dto.PageResponse;
 import com.library.entity.ReviewReply;
 
 import java.util.Map;
@@ -22,7 +23,7 @@ public interface ReviewReplyService {
     /**
      * 获取书评的回复列表（分页）
      */
-    Map<String, Object> getReplies(Integer reviewId, int page, int size);
+    PageResponse<ReviewReply> getReplies(Integer reviewId, int page, int size);
 
     /**
      * 级联软删除书评下的所有回复

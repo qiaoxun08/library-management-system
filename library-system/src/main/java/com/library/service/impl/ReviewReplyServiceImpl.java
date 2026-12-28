@@ -1,6 +1,7 @@
 package com.library.service.impl;
 
 import com.library.entity.ReviewReply;
+import com.library.dto.PageResponse;
 import com.library.exception.BusinessException;
 import com.library.mapper.ReviewReplyMapper;
 import com.library.service.ReviewReplyService;
@@ -10,9 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 书评回复服务实现
@@ -60,7 +59,7 @@ public class ReviewReplyServiceImpl implements ReviewReplyService {
     }
 
     @Override
-    public Map<String, Object> getReplies(Integer reviewId, int page, int size) {
+    public PageResponse<ReviewReply> getReplies(Integer reviewId, int page, int size) {
         List<ReviewReply> allReplies = reviewReplyMapper.findByReviewId(reviewId);
         int total = allReplies.size();
 
@@ -69,12 +68,7 @@ public class ReviewReplyServiceImpl implements ReviewReplyService {
         int toIndex = Math.min(fromIndex + size, total);
         List<ReviewReply> items = fromIndex < total ? allReplies.subList(fromIndex, toIndex) : List.of();
 
-        Map<String, Object> result = new HashMap<>();
-        result.put("items", items);
-        result.put("total", total);
-        result.put("page", page);
-        result.put("size", size);
-        return result;
+        return PageResponse.of(items, total, page, size);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.library.service.impl;
 
 import com.library.entity.BookReview;
+import com.library.dto.PageResponse;
 import com.library.entity.Notification;
 import com.library.entity.Reader;
 import com.library.entity.ReviewLike;
@@ -110,7 +111,7 @@ public class BookReviewServiceImpl implements BookReviewService {
     }
 
     @Override
-    public Map<String, Object> getBookReviews(Integer bookId, int page, int size) {
+    public PageResponse<Map<String, Object>> getBookReviews(Integer bookId, int page, int size) {
         // 使用联表查询，避免 N+1
         List<Map<String, Object>> allReviews = bookReviewMapper.findBookReviewsWithDetail(bookId);
         int total = allReviews.size();
@@ -121,12 +122,7 @@ public class BookReviewServiceImpl implements BookReviewService {
                 ? new ArrayList<>(allReviews.subList(fromIndex, toIndex))
                 : new ArrayList<>();
 
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("items", items);
-        result.put("total", total);
-        result.put("page", page);
-        result.put("size", size);
-        return result;
+        return PageResponse.of(items, total, page, size);
     }
 
     @Override

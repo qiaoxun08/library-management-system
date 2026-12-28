@@ -3,6 +3,7 @@ package com.library.controller;
 import com.library.annotation.OperLog;
 import com.library.annotation.RequirePermission;
 import com.library.dto.BookReviewAddRequest;
+import com.library.dto.PageResponse;
 import com.library.dto.Result;
 import com.library.entity.Reader;
 import com.library.service.BookReviewService;
@@ -86,12 +87,12 @@ public class BookReviewController {
     @GetMapping("/book/{bookId}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
     @Operation(summary = "获取图书评论列表", description = "分页获取指定图书的评论")
-    public Result<Map<String, Object>> getBookReviews(
+    public Result<PageResponse<Map<String, Object>>> getBookReviews(
             @Parameter(description = "图书ID") @PathVariable Integer bookId,
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") int size) {
         try {
-            Map<String, Object> reviews = bookReviewService.getBookReviews(bookId, page, size);
+            PageResponse<Map<String, Object>> reviews = bookReviewService.getBookReviews(bookId, page, size);
             return Result.success(reviews);
         } catch (Exception e) {
             return Result.error(e.getMessage());
