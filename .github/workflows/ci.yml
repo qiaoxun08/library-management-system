@@ -45,6 +45,10 @@ jobs:
         run: docker compose config --quiet
       - name: Validate operations scripts
         run: shellcheck scripts/*.sh
+      - name: Validate the frontend proxy configuration
+        run: |
+          docker run --rm --network none --add-host backend:127.0.0.1 \
+            -v "$PWD/vue-frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:alpine nginx -t
   security:
     runs-on: ubuntu-latest
     permissions:

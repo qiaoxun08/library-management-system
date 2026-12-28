@@ -25,6 +25,8 @@ services:
   redis:
     image: redis:7-alpine
     container_name: library-redis
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?请在.env中设置REDIS_PASSWORD}
     # 启用密码认证，禁止无密码裸奔
     command: redis-server --requirepass ${REDIS_PASSWORD:?请在.env中设置REDIS_PASSWORD}
     ports:
@@ -33,7 +35,7 @@ services:
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
       interval: 10s
       timeout: 5s
       retries: 5
