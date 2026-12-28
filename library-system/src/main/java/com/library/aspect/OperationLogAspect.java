@@ -3,8 +3,10 @@ package com.library.aspect;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.library.annotation.OperLog;
 import com.library.entity.OperationLog;
+import com.library.dto.Result;
 import com.library.service.OperationLogService;
 import com.library.util.JwtUtil;
+import com.library.config.RequestIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -13,6 +15,7 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -46,22 +49,24 @@ public class OperationLogAspect {
     public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
         long startTime = System.currentTimeMillis();
         Throwable failure = null;
+        Object returnValue = null;
         try {
-            return joinPoint.proceed();
+            returnValue = joinPoint.proceed();
+            return returnValue;
         } catch (Throwable e) {
             failure = e;
             throw e;
         } finally {
             long costTime = System.currentTimeMillis() - startTime;
             try {
-                recordLog(joinPoint, costTime, failure);
+                recordLog(joinPoint, costTime, failure, returnValue);
             } catch (Exception e) {
                 log.error("记录操作日志失败", e);
             }
         }
     }
 
-    private void recordLog(ProceedingJoinPoint joinPoint, long costTime, Throwable failure) {
+    private void recordLog(ProceedingJoinPoint joinPoint, long costTime, Throwable failure, Object returnValue) {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         Method method = signature.getMethod();
         OperLog operLog = method.getAnnotation(OperLog.class);
@@ -102,11 +107,21 @@ public class OperationLogAspect {
         logEntity.setDetail(detail);
         logEntity.setIp(getClientIp(request));
         logEntity.setRequestId(resolveRequestId(request));
-        logEntity.setResult(failure == null ? "SUCCESS" : "FAILURE");
+        boolean failed = failure != null
+                || (returnValue instanceof Result<?> envelope && envelope.getCode() != null && envelope.getCode() >= 400);
+        logEntity.setResult(failed ? "FAILURE" : "SUCCESS");
         logEntity.setTargetType(joinPoint.getSignature().getDeclaringType().getSimpleName());
         logEntity.setTargetId(resolveTargetId(signature, joinPoint.getArgs()));
-        if (failure != null) {
-            String message = failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage();
+        if (failed) {
+            String message;
+            if (failure != null) {
+                message = failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage();
+            } else {
+                message = ((Result<?>) returnValue).getMessage();
+            }
+            if (message == null || message.isBlank()) {
+                message = "Request failed";
+            }
             logEntity.setErrorMessage(message.length() > 500 ? message.substring(0, 500) : message);
         }
 
@@ -114,6 +129,10 @@ public class OperationLogAspect {
     }
 
     private String resolveRequestId(HttpServletRequest request) {
+        String mdcRequestId = MDC.get(RequestIdFilter.REQUEST_ID_MDC_KEY);
+        if (mdcRequestId != null && !mdcRequestId.isBlank()) {
+            return mdcRequestId;
+        }
         String requestId = request.getHeader("X-Request-ID");
         return requestId == null || requestId.isBlank() ? UUID.randomUUID().toString() : requestId;
     }

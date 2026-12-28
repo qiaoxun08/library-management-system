@@ -11,6 +11,7 @@ import com.library.mapper.ReaderMapper;
 import com.library.service.BorrowingService;
 import com.library.exception.BusinessException;
 import com.library.exception.OptimisticLockException;
+import com.library.domain.StateMachineRules;
 import com.library.service.NotificationService;
 import com.library.service.ReaderLevelService;
 import com.library.service.RedisLockService;
@@ -172,6 +173,7 @@ public class BorrowingServiceImpl implements BorrowingService {
         if (borrowing.getStatus() != 1) {
             throw new BusinessException("该借阅记录不是借阅状态");
         }
+        StateMachineRules.requireBorrowingTransition(borrowing.getStatus(), 2);
 
         LocalDateTime returnDate = LocalDateTime.now();
 
@@ -194,7 +196,7 @@ public class BorrowingServiceImpl implements BorrowingService {
             if (latest != null && latest.getStatus() != null && latest.getStatus() == 2) {
                 return latest;
             }
-            throw new BusinessException("借阅状态已变化，请刷新后重试");
+            throw new BusinessException(409, "借阅状态已变化，请刷新后重试");
         }
 
         borrowing.setReturnDate(returnDate);
@@ -247,6 +249,7 @@ public class BorrowingServiceImpl implements BorrowingService {
         if (borrowing.getStatus() != 1) {
             throw new BusinessException("该借阅记录不是借阅状态");
         }
+        StateMachineRules.requireBorrowingTransition(borrowing.getStatus(), 1);
 
         // 检查是否已续借过
         int maxRenewCount = Integer.parseInt(getConfigValue("library.borrowing.max-renew-count", "2"));
@@ -276,7 +279,7 @@ public class BorrowingServiceImpl implements BorrowingService {
                     && latest.getRenewCount() > borrowing.getRenewCount()) {
                 return latest;
             }
-            throw new BusinessException("借阅状态已变化，请刷新后重试");
+            throw new BusinessException(409, "借阅状态已变化，请刷新后重试");
         }
 
         borrowing.setDueDate(nextDueDate);

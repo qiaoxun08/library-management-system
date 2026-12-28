@@ -120,7 +120,7 @@ public class SeatCheckinServiceImpl implements SeatCheckinService {
 
         int updated = seatCheckinMapper.checkout(checkinId);
         if (updated == 0) {
-            throw new BusinessException("签到状态已变化，请刷新后重试");
+            throw new BusinessException(409, "签到状态已变化，请刷新后重试");
         }
 
         checkin.setCheckoutTime(LocalDateTime.now());
@@ -170,7 +170,11 @@ public class SeatCheckinServiceImpl implements SeatCheckinService {
                     SeatCheckin activeCheckin = seatCheckinMapper.findActiveBySeatId(reservation.getSeatId());
                     if (activeCheckin == null) {
                         // 超时未签到，释放座位
-                        reservationMapper.updateStatus(reservation.getId(), 4); // 4: 已过期
+                        int updated = reservationMapper.transitionStatus(reservation.getId(), 4, 1); // approved -> expired
+                        if (updated == 0) {
+                            log.debug("预约状态已变化，跳过超时释放: reservationId={}", reservation.getId());
+                            continue;
+                        }
                         Seat seat = seatMapper.findById(reservation.getSeatId());
                         if (seat != null) {
                             seat.setStatus(0);

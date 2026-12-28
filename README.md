@@ -98,6 +98,16 @@ docker compose up -d
 - 后端 API：`http://localhost:8080/api`
 - Swagger：本地手动启动时可用
 
+### 运维检查与备份
+
+```bash
+./scripts/check-health.sh
+./scripts/backup-mysql.sh
+
+# 恢复会替换当前数据库；执行前自动生成 pre-restore 快照
+RESTORE_CONFIRM=RESTORE ./scripts/restore-mysql.sh backups/<file>.sql.gz
+```
+
 ### 手动运行
 
 ```bash

@@ -15,6 +15,7 @@ import com.library.service.RedisLockService;
 import com.library.mapper.BookMapper;
 import com.library.mapper.BorrowingMapper;
 import com.library.exception.BusinessException;
+import com.library.domain.StateMachineRules;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -198,9 +199,10 @@ public class ReservationServiceImpl implements ReservationService {
         if (status.equals(previousStatus)) {
             return;
         }
+        StateMachineRules.requireReservationTransition(previousStatus, status);
         int updated = reservationMapper.transitionStatus(id, status, previousStatus);
         if (updated == 0) {
-            throw new BusinessException("预约状态已变化，请刷新后重试");
+            throw new BusinessException(409, "预约状态已变化，请刷新后重试");
         }
 
         // 审批通过：处理座位/图书副作用

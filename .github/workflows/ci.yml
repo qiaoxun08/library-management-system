@@ -42,6 +42,8 @@ jobs:
           AES_SECRET_KEY: ci-only-aes-secret-key-with-32-bytes!!
           BOOTSTRAP_ADMIN_PASSWORD: ci-only-bootstrap-password
         run: docker compose config --quiet
+      - name: Validate operations scripts
+        run: shellcheck scripts/*.sh
   security:
     runs-on: ubuntu-latest
     permissions:

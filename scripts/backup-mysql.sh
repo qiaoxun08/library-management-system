@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root_dir"
+
+output="${1:-backups/library-$(date +%Y%m%d-%H%M%S).sql.gz}"
+mkdir -p "$(dirname "$output")"
+
+docker compose exec -T mysql sh -c \
+  'exec mysqldump --single-transaction --quick --routines --triggers -uroot -p"$MYSQL_ROOT_PASSWORD" library_system' \
+  | gzip > "$output"
+
+gzip -t "$output"
+echo "Backup created: $output"

@@ -4,6 +4,18 @@
 
 ---
 
+## Unreleased — product hardening
+
+- Replaced destructive bootstrap SQL with a versioned Flyway migration chain.
+- Removed credential-shaped seed data and moved first-admin bootstrap to environment variables.
+- Added health/readiness/version endpoints and corrected Docker service configuration.
+- Added database integrity guards and conditional state transitions for borrowing, reservations, fines, and seat checkout.
+- Centralized state-transition rules and added conflict handling with HTTP 409 semantics.
+- Added fine-grained RBAC enforcement, an RBAC matrix, richer audit records, and audit export fields.
+- Standardized page responses and controller error status mapping.
+- Added reader due reminders, librarian work queues, admin risk overview, dark mode, focus visibility, and reduced-motion support.
+- Upgraded frontend production dependencies, enabled production dependency auditing, and added repository secret/dependency review jobs.
+
 ## v7.4 — Open-source quality pass
 
 - Rewrote the README around product value, role flows, architecture, quality, and adoption.

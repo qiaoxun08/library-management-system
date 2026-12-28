@@ -7,6 +7,7 @@ import com.library.mapper.SchedulingMapper;
 import com.library.service.SeatService;
 import com.library.service.RedisCacheService;
 import com.library.exception.BusinessException;
+import com.library.domain.StateMachineRules;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -100,7 +101,7 @@ public class SeatServiceImpl implements SeatService {
             throw new BusinessException("座位不存在");
         }
         Integer currentStatus = seat.getStatus();
-        validateStatusTransition(currentStatus, newStatus);
+        StateMachineRules.requireSeatTransition(currentStatus, newStatus);
         seatMapper.updateStatus(id, newStatus);
         // 清除缓存
         redisCacheService.delete(SEAT_CACHE_PREFIX + id);
@@ -108,19 +109,6 @@ public class SeatServiceImpl implements SeatService {
             redisCacheService.delete(SEAT_AREA_CACHE_PREFIX + seat.getArea());
         }
         log.debug("座位状态更新: id={}, {} -> {}", id, currentStatus, newStatus);
-    }
-
-    private void validateStatusTransition(Integer current, Integer target) {
-        // 0-空闲 1-使用中 2-已预约
-        boolean valid = switch (current) {
-            case 0 -> target == 0 || target == 1 || target == 2; // 空闲 -> 空闲(幂等)/使用中/已预约
-            case 1 -> target == 0;                 // 使用中 -> 空闲（释放）
-            case 2 -> target == 0 || target == 1;  // 已预约 -> 空闲（取消）/使用中（签到）
-            default -> false;
-        };
-        if (!valid) {
-            throw new BusinessException("座位状态转换不合法: " + getStatusName(current) + " -> " + getStatusName(target));
-        }
     }
 
     private String getStatusName(Integer status) {
