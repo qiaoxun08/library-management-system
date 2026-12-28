@@ -145,16 +145,18 @@ class BorrowingFlowIntegrationTest {
     }
 
     @Test
-    @DisplayName("还书失败：非借阅状态")
+    @DisplayName("重复还书保持幂等")
     void returnBook_WrongStatus() {
         Borrowing borrowing = borrowingService.borrowBook("TEST001", testBook.getId());
 
         // 先还一次
-        borrowingService.returnBook(borrowing.getId());
+        Borrowing firstReturn = borrowingService.returnBook(borrowing.getId());
 
-        // 再还一次应失败
-        assertThrows(RuntimeException.class,
-                () -> borrowingService.returnBook(borrowing.getId()));
+        // 再还一次返回现有归还结果，不重复增加库存
+        Borrowing secondReturn = borrowingService.returnBook(borrowing.getId());
+        assertEquals(firstReturn.getId(), secondReturn.getId());
+        assertEquals(2, secondReturn.getStatus());
+        assertEquals(3, bookMapper.findById(testBook.getId()).getAvailableCount());
     }
 
     @Test

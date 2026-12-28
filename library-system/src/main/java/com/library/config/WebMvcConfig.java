@@ -17,8 +17,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(rateLimitInterceptor)
-                .addPathPatterns("/auth/login", "/reviews")
-                .excludePathPatterns("/reviews/book/**", "/reviews/mine", "/reviews/reader/**",
-                        "/reviews/*/like", "/reviews/*/liked");
+                .addPathPatterns(
+                        "/auth/login",
+                        "/auth/register",
+                        "/auth/change-password",
+                        "/auth/refresh",
+                        "/reviews/**"
+                );
     }
 }

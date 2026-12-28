@@ -250,10 +250,11 @@ class ReservationServiceTest {
 
         when(reservationMapper.findById(1)).thenReturn(dto);
         when(blacklistService.isBlacklisted(1)).thenReturn(false);
+        when(reservationMapper.transitionStatus(1, 1, 0)).thenReturn(1);
 
         reservationService.updateReservationStatus(1, 1); // 审批通过
 
-        verify(reservationMapper).updateStatus(1, 1);
+        verify(reservationMapper).transitionStatus(1, 1, 0);
         verify(seatService).updateSeatStatus(1, 2); // 座位状态改为已预约
     }
 
@@ -270,6 +271,7 @@ class ReservationServiceTest {
         when(blacklistService.isBlacklisted(1)).thenReturn(false);
         when(readerMapper.findById(1)).thenReturn(testReader);
         when(borrowingService.borrowBook("2024001", 1)).thenReturn(new Borrowing());
+        when(reservationMapper.transitionStatus(1, 1, 0)).thenReturn(1);
 
         reservationService.updateReservationStatus(1, 1);
 
@@ -287,6 +289,7 @@ class ReservationServiceTest {
 
         when(reservationMapper.findById(1)).thenReturn(dto);
         when(blacklistService.isBlacklisted(1)).thenReturn(true);
+        when(reservationMapper.transitionStatus(1, 1, 0)).thenReturn(1);
 
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> reservationService.updateReservationStatus(1, 1));
@@ -303,10 +306,11 @@ class ReservationServiceTest {
         dto.setStatus(1); // 已批准
 
         when(reservationMapper.findById(1)).thenReturn(dto);
+        when(reservationMapper.transitionStatus(1, 2, 1)).thenReturn(1);
 
         reservationService.updateReservationStatus(1, 2); // 取消
 
-        verify(reservationMapper).updateStatus(1, 2);
+        verify(reservationMapper).transitionStatus(1, 2, 1);
         verify(seatService).updateSeatStatus(1, 0); // 释放座位
         verify(blacklistService).incrementViolation(1); // 违约累计
     }
@@ -326,6 +330,7 @@ class ReservationServiceTest {
 
         when(reservationMapper.findById(1)).thenReturn(dto);
         when(borrowingMapper.findActiveByReaderAndBook(1, 1)).thenReturn(activeBorrowing);
+        when(reservationMapper.transitionStatus(1, 3, 1)).thenReturn(1);
 
         reservationService.updateReservationStatus(1, 3); // 拒绝
 
@@ -343,5 +348,23 @@ class ReservationServiceTest {
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> reservationService.updateReservationStatus(999, 1));
         assertEquals("预约记录不存在", ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("更新预约状态 - 并发变化时拒绝旧状态提交")
+    void updateReservationStatus_ConcurrentTransitionFails() {
+        ReservationDTO dto = new ReservationDTO();
+        dto.setId(1);
+        dto.setReaderId(1);
+        dto.setSeatId(1);
+        dto.setStatus(0);
+
+        when(reservationMapper.findById(1)).thenReturn(dto);
+        when(reservationMapper.transitionStatus(1, 1, 0)).thenReturn(0);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> reservationService.updateReservationStatus(1, 1));
+        assertEquals("预约状态已变化，请刷新后重试", ex.getMessage());
+        verifyNoInteractions(seatService);
     }
 }

@@ -118,10 +118,13 @@ public class SeatCheckinServiceImpl implements SeatCheckinService {
             throw new BusinessException("该签到记录不是使用中状态");
         }
 
-        // 更新签退时间
+        int updated = seatCheckinMapper.checkout(checkinId);
+        if (updated == 0) {
+            throw new BusinessException("签到状态已变化，请刷新后重试");
+        }
+
         checkin.setCheckoutTime(LocalDateTime.now());
         checkin.setStatus(0); // 0: 已签退
-        seatCheckinMapper.update(checkin);
 
         // 更新座位状态为空闲
         Seat seat = seatMapper.findById(checkin.getSeatId());

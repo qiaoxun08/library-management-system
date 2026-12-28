@@ -20,6 +20,9 @@ public interface ReservationMapper {
     int update(Reservation reservation);
     int delete(@Param("id") Integer id);
     int updateStatus(@Param("id") Integer id, @Param("status") Integer status);
+    int transitionStatus(@Param("id") Integer id,
+                         @Param("status") Integer status,
+                         @Param("expectedStatus") Integer expectedStatus);
     List<ReservationDTO> findBySeatId(@Param("seatId") Integer seatId);
     List<ReservationDTO> findExpired(@Param("now") java.time.LocalDateTime now);
     int countTodayReservations();

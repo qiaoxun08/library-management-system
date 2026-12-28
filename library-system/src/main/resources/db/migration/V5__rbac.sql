@@ -1,9 +1,5 @@
--- ========================================
--- RBAC 权限控制表 (v5.4)
--- ========================================
-
--- 1. 角色表
-USE library_system;
+-- Role-based access control
+-- Managed by Flyway. Do not edit after release.
 
 CREATE TABLE IF NOT EXISTS sys_role (
     id INT PRIMARY KEY AUTO_INCREMENT,

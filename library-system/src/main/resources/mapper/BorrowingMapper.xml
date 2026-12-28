@@ -72,6 +72,21 @@
         UPDATE borrowing SET return_date = #{returnDate} WHERE id = #{id}
     </update>
 
+    <update id="completeReturn">
+        UPDATE borrowing
+        SET return_date = #{returnDate},
+            fine_amount = #{fineAmount},
+            status = 2
+        WHERE id = #{id} AND status = 1
+    </update>
+
+    <update id="renew">
+        UPDATE borrowing
+        SET due_date = #{dueDate},
+            renew_count = #{renewCount}
+        WHERE id = #{id} AND status = 1 AND renew_count = #{renewCount} - 1
+    </update>
+
     <select id="countTodayBorrowings" resultType="int">
         SELECT COUNT(*) FROM borrowing WHERE DATE(borrow_date) = CURDATE()
     </select>
@@ -93,7 +108,7 @@
     </select>
 
     <update id="payFine">
-        UPDATE borrowing SET fine_amount = 0 WHERE id = #{id}
+        UPDATE borrowing SET fine_amount = 0 WHERE id = #{id} AND fine_amount > 0
     </update>
 
     <select id="findActiveByReaderAndBook" resultType="com.library.entity.Borrowing">

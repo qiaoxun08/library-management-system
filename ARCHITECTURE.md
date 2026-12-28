@@ -7,7 +7,9 @@ The repository contains two deployable applications:
 - `library-system/` — Spring Boot API, security, persistence, and domain services.
 - `vue-frontend/` — Vue 3 interface for administrators, librarians, and readers.
 
-`sql/` contains schema migrations and synthetic fixtures. `docker-compose.yml` provides a local deployment path.
+Flyway migrations live under `library-system/src/main/resources/db/migration/`.
+`docker-compose.yml` provides a local deployment path and injects secrets only
+through environment variables.
 
 ## Backend boundaries
 
@@ -36,4 +38,7 @@ The repository contains two deployable applications:
 
 ## Verification
 
-The project combines unit tests, Testcontainers integration tests, frontend production builds, Docker deployment, and database migration scripts. Changes should keep role behavior, API contracts, and migration order intact.
+The project combines unit tests, frontend production builds, Docker deployment,
+and versioned Flyway migrations. Testcontainers is available for future
+integration coverage; changes should keep role behavior, API contracts, and
+migration order intact.

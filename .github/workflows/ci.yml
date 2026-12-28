@@ -29,3 +29,15 @@ jobs:
         run: |
           npm ci
           npm run build
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose configuration
+        env:
+          DB_PASSWORD: ci-only-database-password
+          REDIS_PASSWORD: ci-only-redis-password
+          JWT_SECRET: ci-only-jwt-secret-with-more-than-thirty-two-characters
+          AES_SECRET_KEY: ci-only-aes-secret-key-with-32-bytes!!
+          BOOTSTRAP_ADMIN_PASSWORD: ci-only-bootstrap-password
+        run: docker compose config --quiet

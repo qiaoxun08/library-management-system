@@ -166,17 +166,19 @@ public class BorrowingServiceImpl implements BorrowingService {
             throw new BusinessException("借阅记录不存在");
         }
 
+        if (borrowing.getStatus() != null && borrowing.getStatus() == 2) {
+            return borrowing;
+        }
         if (borrowing.getStatus() != 1) {
             throw new BusinessException("该借阅记录不是借阅状态");
         }
 
-        // 更新借阅记录
-        borrowing.setReturnDate(LocalDateTime.now());
+        LocalDateTime returnDate = LocalDateTime.now();
 
         // 计算逾期罚款（每天0.1元，宽限期内免罚）
         BigDecimal fineAmount = BigDecimal.ZERO;
-        if (LocalDateTime.now().isAfter(borrowing.getDueDate())) {
-            long overdueDays = ChronoUnit.DAYS.between(borrowing.getDueDate(), LocalDateTime.now());
+        if (returnDate.isAfter(borrowing.getDueDate())) {
+            long overdueDays = ChronoUnit.DAYS.between(borrowing.getDueDate(), returnDate);
             // 罚款宽限期：逾期 N 天内免罚（默认3天，从 system_config 读取）
             int graceDays = Integer.parseInt(getConfigValue("library.fine.grace-days", "3"));
             if (overdueDays > graceDays) {
@@ -184,11 +186,20 @@ public class BorrowingServiceImpl implements BorrowingService {
                 // 宽限期内免罚，只对超出宽限期的天数计费
                 fineAmount = new BigDecimal(overdueDays - graceDays).multiply(BigDecimal.valueOf(dailyRate));
             }
-            borrowing.setFineAmount(fineAmount);
         }
 
-        borrowing.setStatus(2); // 2: 已归还
-        borrowingMapper.update(borrowing);
+        int updated = borrowingMapper.completeReturn(borrowingId, returnDate, fineAmount);
+        if (updated == 0) {
+            Borrowing latest = borrowingMapper.findById(borrowingId);
+            if (latest != null && latest.getStatus() != null && latest.getStatus() == 2) {
+                return latest;
+            }
+            throw new BusinessException("借阅状态已变化，请刷新后重试");
+        }
+
+        borrowing.setReturnDate(returnDate);
+        borrowing.setFineAmount(fineAmount);
+        borrowing.setStatus(2);
 
         // 原子累加读者罚款金额（避免并发竞态）
         if (fineAmount.compareTo(BigDecimal.ZERO) > 0) {
@@ -255,11 +266,21 @@ public class BorrowingServiceImpl implements BorrowingService {
             throw new BusinessException("只能在到期前" + renewWindowDays + "天内续借");
         }
 
-        // 更新借阅记录
         int renewDays = Integer.parseInt(getConfigValue("library.borrowing.renew-days", "30"));
-        borrowing.setDueDate(borrowing.getDueDate().plusDays(renewDays));
-        borrowing.setRenewCount(borrowing.getRenewCount() + 1);
-        borrowingMapper.update(borrowing);
+        int nextRenewCount = borrowing.getRenewCount() + 1;
+        LocalDateTime nextDueDate = borrowing.getDueDate().plusDays(renewDays);
+        int updated = borrowingMapper.renew(borrowingId, nextDueDate, nextRenewCount);
+        if (updated == 0) {
+            Borrowing latest = borrowingMapper.findById(borrowingId);
+            if (latest != null && latest.getRenewCount() != null
+                    && latest.getRenewCount() > borrowing.getRenewCount()) {
+                return latest;
+            }
+            throw new BusinessException("借阅状态已变化，请刷新后重试");
+        }
+
+        borrowing.setDueDate(nextDueDate);
+        borrowing.setRenewCount(nextRenewCount);
 
         return borrowing;
     }
@@ -275,12 +296,11 @@ public class BorrowingServiceImpl implements BorrowingService {
         // 记录需要支付的罚款金额
         BigDecimal fineAmount = borrowing.getFineAmount();
 
-        // 清除借阅记录的罚款
-        borrowingMapper.payFine(borrowingId);
-
-        // 原子减少读者的罚款金额
         if (fineAmount != null && fineAmount.compareTo(BigDecimal.ZERO) > 0) {
-            readerMapper.decrementFineAmount(borrowing.getReaderId(), fineAmount);
+            int updated = borrowingMapper.payFine(borrowingId);
+            if (updated > 0) {
+                readerMapper.decrementFineAmount(borrowing.getReaderId(), fineAmount);
+            }
         }
     }
 

@@ -99,6 +99,16 @@
             <optional>true</optional>
         </dependency>
 
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
+
         <!-- Apache POI for Excel import/export -->
         <dependency>
             <groupId>org.apache.poi</groupId>
@@ -212,7 +222,7 @@
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
-                            <version>1.18.32</version>
+                                    <version>1.18.42</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>

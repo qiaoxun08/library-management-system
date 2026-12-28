@@ -51,6 +51,7 @@ public class SecurityConfig {
                 }))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/login", "/auth/register", "/auth/captcha").permitAll()
+                .requestMatchers("/health", "/ready", "/version").permitAll()
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 .requestMatchers("/librarian/**").hasAnyRole("LIBRARIAN", "ADMIN", "SUPER_ADMIN")

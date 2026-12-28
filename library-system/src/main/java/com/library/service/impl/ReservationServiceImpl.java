@@ -195,7 +195,13 @@ public class ReservationServiceImpl implements ReservationService {
         }
 
         Integer previousStatus = reservation.getStatus();
-        reservationMapper.updateStatus(id, status);
+        if (status.equals(previousStatus)) {
+            return;
+        }
+        int updated = reservationMapper.transitionStatus(id, status, previousStatus);
+        if (updated == 0) {
+            throw new BusinessException("预约状态已变化，请刷新后重试");
+        }
 
         // 审批通过：处理座位/图书副作用
         if (status == 1 && previousStatus != 1) {
@@ -271,7 +277,7 @@ public class ReservationServiceImpl implements ReservationService {
                 // findExpired 只查 status=0（待审批）的过期预约：
                 // 待审批预约从未占用座位或图书库存，只需标记过期，不能释放资源
                 // （否则会虚增库存，甚至把正在使用的座位错误置为空闲）
-                reservationMapper.updateStatus(reservation.getId(), 4); // 4: 已过期
+                reservationMapper.transitionStatus(reservation.getId(), 4, 0); // 4: 已过期
                 log.info("过期预约标记完成: id={}, readerId={}", reservation.getId(), reservation.getReaderId());
             } catch (Exception e) {
                 log.error("释放过期预约失败: id={}", reservation.getId(), e);

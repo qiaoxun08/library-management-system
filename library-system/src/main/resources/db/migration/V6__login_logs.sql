@@ -1,4 +1,5 @@
-USE library_system;
+-- Login audit log
+-- Managed by Flyway. Do not edit after release.
 
 CREATE TABLE IF NOT EXISTS login_log (
     id INT PRIMARY KEY AUTO_INCREMENT,

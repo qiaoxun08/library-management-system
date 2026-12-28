@@ -1,9 +1,5 @@
--- ========================================
--- V4 书评回复功能（楼中楼）
--- ========================================
-
--- 书评回复表
-USE library_system;
+-- Threaded review replies
+-- Managed by Flyway. Do not edit after release.
 
 CREATE TABLE IF NOT EXISTS review_reply (
     id INT PRIMARY KEY AUTO_INCREMENT,

@@ -55,7 +55,7 @@
         UPDATE seat_checkin
         SET checkout_time = NOW(),
             status = 0
-        WHERE id = #{id}
+        WHERE id = #{id} AND status = 1
     </update>
 
     <select id="countByDateRange" resultType="int">

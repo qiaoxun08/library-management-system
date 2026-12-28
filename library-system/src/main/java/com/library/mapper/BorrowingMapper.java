@@ -23,6 +23,12 @@ public interface BorrowingMapper {
     int delete(@Param("id") Integer id);
     int updateStatus(@Param("id") Integer id, @Param("status") Integer status);
     int updateReturnDate(@Param("id") Integer id, @Param("returnDate") java.time.LocalDateTime returnDate);
+    int completeReturn(@Param("id") Integer id,
+                       @Param("returnDate") java.time.LocalDateTime returnDate,
+                       @Param("fineAmount") java.math.BigDecimal fineAmount);
+    int renew(@Param("id") Integer id,
+              @Param("dueDate") java.time.LocalDateTime dueDate,
+              @Param("renewCount") Integer renewCount);
     int countTodayBorrowings();
     int countActiveBorrowings();
     int countOverdueBooks();

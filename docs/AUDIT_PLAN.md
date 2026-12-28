@@ -40,7 +40,7 @@
 
 ### Step 0 — 基线环境跑通（不改业务代码）
 1. `brew services start mysql`，建库 `library_system`
-2. 按依赖顺序执行 sql/：init.sql → V2~V6 → mock_data.sql（幂等，可重复执行）
+2. 使用 Flyway 迁移链：`library-system/src/main/resources/db/migration/`（不要手工重放旧 SQL）
 3. 复制 `application-local.properties.example` → `application-local.properties`，填本地密码 + 随机 JWT_SECRET（**此文件不进 git，先确认 .gitignore 覆盖**）
 4. `mvn spring-boot:run`（local profile）起后端，`npm run dev` 起前端
 5. 浏览器验证：能登录（验证码可从 Redis 取，dev 手法）、三个角色首页能打开

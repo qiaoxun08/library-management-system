@@ -12,7 +12,8 @@
 - Clear reader, librarian, and administrator experiences.
 - Spring Boot + Spring Security + MyBatis + MySQL + Redis.
 - Vue 3 + Element Plus + ECharts + vue-i18n.
-- Docker Compose, RBAC, JWT, XSS protection, operation logs, import/export, and 11 backend test classes.
+- Docker Compose, Flyway migrations, RBAC, JWT, XSS protection, health checks,
+  operation logs, import/export, and backend tests.
 
 ## Quick start
 

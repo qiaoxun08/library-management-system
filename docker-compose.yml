@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   mysql:
     image: mysql:8.0
@@ -15,12 +13,6 @@ services:
       - "127.0.0.1:3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql
-      - ./sql/V2_new_tables.sql:/docker-entrypoint-initdb.d/02-v2.sql
-      - ./sql/V3_innovation.sql:/docker-entrypoint-initdb.d/03-v3.sql
-      - ./sql/V4_reply.sql:/docker-entrypoint-initdb.d/04-v4.sql
-      - ./sql/V5_rbac.sql:/docker-entrypoint-initdb.d/05-v5.sql
-      - ./sql/V6_login_log.sql:/docker-entrypoint-initdb.d/06-v6.sql
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
@@ -54,15 +46,18 @@ services:
       dockerfile: Dockerfile
     container_name: library-backend
     environment:
-      DB_PASSWORD: ${DB_PASSWORD:?请在.env中设置DB_PASSWORD}
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_NAME: library_system
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?请在.env中设置REDIS_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/library_system?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?请在.env中设置DB_PASSWORD}
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      SPRING_REDIS_PASSWORD: ${REDIS_PASSWORD:?请在.env中设置REDIS_PASSWORD}
       # 必须提供 ≥32 字节随机串：openssl rand -base64 48
       JWT_SECRET: ${JWT_SECRET:?请在.env中设置JWT_SECRET}
+      AES_SECRET_KEY: ${AES_SECRET_KEY:?请在.env中设置AES_SECRET_KEY}
+      BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-admin}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?请在.env中设置BOOTSTRAP_ADMIN_PASSWORD}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
       # 生产环境关闭 Swagger
       SPRINGDOC_API_DOCS_ENABLED: "false"
       SPRINGDOC_SWAGGER_UI_ENABLED: "false"
@@ -74,7 +69,7 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/api/auth/captcha"]
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/ready"]
       interval: 30s
       timeout: 10s
       retries: 3

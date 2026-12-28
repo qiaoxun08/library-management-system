@@ -212,6 +212,7 @@ class BorrowingServiceTest {
         borrowing.setDueDate(LocalDateTime.now().plusDays(10));
 
         when(borrowingMapper.findById(1)).thenReturn(borrowing);
+        when(borrowingMapper.completeReturn(eq(1), any(), any())).thenReturn(1);
 
         Borrowing result = borrowingService.returnBook(1);
 
@@ -235,6 +236,7 @@ class BorrowingServiceTest {
         borrowing.setDueDate(LocalDateTime.now().minusDays(10)); // 逾期10天
 
         when(borrowingMapper.findById(1)).thenReturn(borrowing);
+        when(borrowingMapper.completeReturn(eq(1), any(), any())).thenReturn(1);
 
         Borrowing result = borrowingService.returnBook(1);
 
@@ -255,6 +257,7 @@ class BorrowingServiceTest {
         borrowing.setDueDate(LocalDateTime.now().minusDays(2)); // 逾期2天，在3天宽限期内
 
         when(borrowingMapper.findById(1)).thenReturn(borrowing);
+        when(borrowingMapper.completeReturn(eq(1), any(), any())).thenReturn(1);
 
         Borrowing result = borrowingService.returnBook(1);
 
@@ -273,11 +276,11 @@ class BorrowingServiceTest {
     }
 
     @Test
-    @DisplayName("还书 - 非借阅状态")
+    @DisplayName("还书 - 非法状态")
     void returnBook_WrongStatus() {
         Borrowing borrowing = new Borrowing();
         borrowing.setId(1);
-        borrowing.setStatus(2); // 已归还
+        borrowing.setStatus(3); // 已取消
 
         when(borrowingMapper.findById(1)).thenReturn(borrowing);
 
@@ -300,11 +303,12 @@ class BorrowingServiceTest {
         borrowing.setDueDate(LocalDateTime.now().plusDays(5)); // 到期前5天，在7天窗口内
 
         when(borrowingMapper.findById(1)).thenReturn(borrowing);
+        when(borrowingMapper.renew(eq(1), any(), eq(1))).thenReturn(1);
 
         Borrowing result = borrowingService.renewBook(1);
 
         assertEquals(1, result.getRenewCount());
-        verify(borrowingMapper).update(borrowing);
+        verify(borrowingMapper).renew(eq(1), any(), eq(1));
     }
 
     @Test
@@ -397,6 +401,7 @@ class BorrowingServiceTest {
         borrowing.setFineAmount(new BigDecimal("5.00"));
 
         when(borrowingMapper.findById(1)).thenReturn(borrowing);
+        when(borrowingMapper.payFine(1)).thenReturn(1);
 
         borrowingService.payFine(1);
 
@@ -412,5 +417,21 @@ class BorrowingServiceTest {
         RuntimeException ex = assertThrows(RuntimeException.class,
                 () -> borrowingService.payFine(999));
         assertEquals("借阅记录不存在", ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("缴纳罚款 - 并发重复支付不重复扣读者余额")
+    void payFine_ConcurrentDuplicateDoesNotDoubleDebit() {
+        Borrowing borrowing = new Borrowing();
+        borrowing.setId(1);
+        borrowing.setReaderId(1);
+        borrowing.setFineAmount(new BigDecimal("5.00"));
+
+        when(borrowingMapper.findById(1)).thenReturn(borrowing);
+        when(borrowingMapper.payFine(1)).thenReturn(0);
+
+        borrowingService.payFine(1);
+
+        verify(readerMapper, never()).decrementFineAmount(anyInt(), any());
     }
 }

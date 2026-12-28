@@ -1,4 +1,4 @@
-# 智慧图书馆管理系统
+# Library Management System — Spring Boot + Vue
 
 [![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)](https://openjdk.org/) [![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](https://vuejs.org/)
 
@@ -13,7 +13,7 @@
 - **业务闭环完整**：图书、借阅、预约、座位、书评、通知、罚款、黑名单和审计日志形成一套可运行的业务系统。
 - **角色边界清晰**：管理员、图书管理员、读者各自拥有独立入口、权限和操作路径。
 - **工程结构完整**：Spring Boot + MyBatis + MySQL + Redis + Vue 3 + Element Plus + ECharts。
-- **质量不是摆设**：包含 11 个后端测试类、Testcontainers 集成测试、Docker Compose、RBAC、JWT、XSS 防护、操作日志和导入导出。
+- **质量基线可验证**：后端测试、Docker Compose、Flyway、RBAC、JWT、XSS 防护、操作日志、健康检查和导入导出均有明确入口。
 - **适合继续演进**：模块边界清晰，可以继续扩展推荐、预约、统计、开放 API 或移动端。
 
 ## 产品能力
@@ -75,12 +75,12 @@
 ### 交付
 
 - Docker / Docker Compose
-- 25 张数据库表
-- 23 个 Controller
-- 25 个 Service 接口与实现
+- Flyway 管理的版本化数据库迁移
+- 24 个 Controller
+- 25 个 Service 接口
 - 24 个 Mapper
 - 32 个前端页面
-- 11 个后端测试类
+- 12 个后端测试类
 
 ## 快速开始
 
@@ -88,7 +88,7 @@
 
 ```bash
 cp .env.example .env
-# 配置 DB_PASSWORD、REDIS_PASSWORD、JWT_SECRET、AES_SECRET_KEY
+# 配置数据库、Redis、JWT、AES 和首次管理员账号
 docker compose up -d
 ```
 
@@ -101,24 +101,16 @@ docker compose up -d
 ### 手动运行
 
 ```bash
-# 1. 导入数据库脚本
-mysql -u root -p < sql/init.sql
-mysql -u root -p library_system < sql/V2_new_tables.sql
-mysql -u root -p library_system < sql/V3_innovation.sql
-mysql -u root -p library_system < sql/V4_reply.sql
-mysql -u root -p library_system < sql/V5_rbac.sql
-mysql -u root -p library_system < sql/V6_login_log.sql
-
-# 2. 启动 Redis
+# 1. 启动 MySQL 和 Redis；后端启动时由 Flyway 自动迁移数据库
 redis-server
 
-# 3. 启动后端
+# 2. 启动后端
 cd library-system
-export DB_PASSWORD=...
+export SPRING_DATASOURCE_PASSWORD=...
 export JWT_SECRET=$(openssl rand -base64 48)
 mvn spring-boot:run
 
-# 4. 启动前端
+# 3. 启动前端
 cd ../vue-frontend
 npm install
 npm run dev
@@ -130,7 +122,7 @@ npm run dev
 library-management-system/
 ├── library-system/       # Spring Boot 后端
 ├── vue-frontend/         # Vue 3 前端
-├── sql/                  # 建表、迁移和合成测试数据
+├── sql/                  # 迁移说明；实际迁移位于后端 resources/db/migration
 ├── docker-compose.yml    # 一键部署
 ├── ARCHITECTURE.md       # 架构和边界说明
 └── docs/                 # 审计和工程文档
@@ -138,14 +130,14 @@ library-management-system/
 
 ## 质量与安全
 
-- 后端权限采用 RBAC + JWT。
-- 权限注解、操作日志切面、XSS Filter、IP 限流和全局异常处理均已覆盖。
-- 关键业务使用事务、乐观锁、Redis 锁和并发测试。
+- 后端权限采用 RBAC + JWT；细粒度权限矩阵仍在逐步收敛。
+- 数据库迁移由 Flyway 管理，关键状态更新采用条件写入和数据库约束。
+- 健康检查提供 `/api/health`、`/api/ready` 和 `/api/version`。
 - `.env`、密钥、真实数据和生产地址不进入仓库。
 - 提交前运行：
 
 ```bash
-cd library-system && mvn test
+cd library-system && JAVA_HOME=$(/usr/libexec/java_home -v 17) mvn test
 cd ../vue-frontend && npm run build
 ```
 
