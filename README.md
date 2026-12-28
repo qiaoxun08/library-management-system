@@ -56,7 +56,7 @@
 ### 后端
 
 - Java 17
-- Spring Boot 3.2
+- Spring Boot 3.5
 - Spring Security 6 + JWT
 - MyBatis + MySQL 8
 - Redis：验证码、缓存、分布式锁
