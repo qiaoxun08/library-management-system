@@ -77,10 +77,10 @@
 
 /* ---- 侧边栏抽屉模式（移动端） ---- */
 @media (max-width: 767px) {
-  .dashboard-container :deep(.el-aside) {
+  .dashboard-container .el-aside {
     display: none;
   }
-  .dashboard-container :deep(.el-main) {
+  .dashboard-container .el-main {
     margin-left: 0 !important;
   }
   .mobile-menu-toggle {
