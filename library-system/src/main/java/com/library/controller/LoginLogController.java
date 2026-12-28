@@ -1,6 +1,7 @@
 package com.library.controller;
 
 import com.library.dto.Result;
+import com.library.dto.PageResponse;
 import com.library.annotation.RequirePermission;
 import com.library.entity.LoginLog;
 import com.library.mapper.LoginLogMapper;
@@ -11,9 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 登录审计日志控制器
@@ -33,17 +32,12 @@ public class LoginLogController {
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("log:view")
     @Operation(summary = "分页获取登录日志")
-    public Result<Map<String, Object>> getLoginLogs(
+    public Result<PageResponse<LoginLog>> getLoginLogs(
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "20") int size) {
         int offset = (page - 1) * size;
         List<LoginLog> records = loginLogMapper.findPaged(offset, size);
         int total = loginLogMapper.countAll();
-        Map<String, Object> result = new HashMap<>();
-        result.put("records", records);
-        result.put("total", total);
-        result.put("page", page);
-        result.put("size", size);
-        return Result.success(result);
+        return Result.success(PageResponse.of(records, total, page, size));
     }
 }

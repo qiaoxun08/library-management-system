@@ -70,7 +70,7 @@ export default {
           size: this.pageSize
         }
         const response = await getLoginLogs(params)
-        this.logs = response.records || []
+        this.logs = response.items || []
         this.total = response.total || 0
       } catch (error) {
         console.error('加载登录日志失败:', error)

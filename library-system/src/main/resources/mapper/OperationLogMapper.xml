@@ -13,12 +13,28 @@
         SELECT id, user_id, username, role, module, action, detail, ip, request_id, result,
                target_type, target_id, before_state, after_state, error_message, create_time
         FROM operation_log
+        <where>
+            <if test="startDate != null and startDate != ''">
+                create_time >= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+            </if>
+        </where>
         ORDER BY create_time DESC
         LIMIT #{offset}, #{size}
     </select>
 
-    <select id="countAll" resultType="int">
+    <select id="countFiltered" resultType="int">
         SELECT COUNT(*) FROM operation_log
+        <where>
+            <if test="startDate != null and startDate != ''">
+                create_time >= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+            </if>
+        </where>
     </select>
 
     <select id="findByUserId" resultType="com.library.entity.OperationLog">

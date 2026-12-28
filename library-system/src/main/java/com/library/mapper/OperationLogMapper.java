@@ -12,8 +12,11 @@ import java.util.List;
 @Mapper
 public interface OperationLogMapper {
     List<OperationLog> findAll();
-    List<OperationLog> findPaged(@Param("offset") int offset, @Param("size") int size);
-    int countAll();
+    List<OperationLog> findPaged(@Param("offset") int offset,
+                                 @Param("size") int size,
+                                 @Param("startDate") String startDate,
+                                 @Param("endDate") String endDate);
+    int countFiltered(@Param("startDate") String startDate, @Param("endDate") String endDate);
     List<OperationLog> findByUserId(@Param("userId") Integer userId);
     List<OperationLog> findByModule(@Param("module") String module);
     int insert(OperationLog log);
