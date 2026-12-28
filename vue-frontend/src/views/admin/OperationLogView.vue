@@ -89,7 +89,7 @@ export default {
           params.endDate = this.dateRange[1]
         }
         const response = await axios.get('/logs', { params })
-        this.logs = response.records || []
+        this.logs = response.items || []
         this.total = response.total || 0
       } catch (error) {
         console.error('加载日志失败:', error)
@@ -124,18 +124,26 @@ export default {
         this.$message.warning(this.$t('admin.logs.noDataToExport'))
         return
       }
-      const headers = [this.$t('common.field.time'), this.$t('common.field.username'), this.$t('common.field.role'), this.$t('admin.logs.module'), this.$t('common.field.action'), this.$t('admin.logs.detail'), 'IP']
+      const headers = [this.$t('common.field.time'), this.$t('common.field.username'), this.$t('common.field.role'), this.$t('admin.logs.module'), this.$t('common.field.action'), this.$t('admin.logs.detail'), 'IP', '请求ID', '结果', '对象ID', '错误信息']
       const rows = this.logs.map(r => [
-        this.formatTime(r.createdAt),
+        this.formatTime(r.createTime),
         r.username,
         this.getRoleLabel(r.role),
         r.module,
         r.action,
         r.detail,
-        r.ip
+        r.ip,
+        r.requestId,
+        r.result,
+        r.targetId,
+        r.errorMessage
       ])
       const csv = [headers, ...rows]
-        .map(r => r.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(','))
+        .map(r => r.map(c => {
+          const value = String(c ?? '')
+          const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+          return `"${safe.replace(/"/g, '""')}"`
+        }).join(','))
         .join('\n')
       const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' })
       const link = document.createElement('a')

@@ -1,6 +1,7 @@
 package com.library.controller;
 
 import com.library.dto.Result;
+import com.library.dto.PageResponse;
 import com.library.entity.OperationLog;
 import com.library.mapper.OperationLogMapper;
 import com.library.annotation.RequirePermission;
@@ -11,9 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/logs")
@@ -27,17 +26,12 @@ public class OperationLogController {
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("log:view")
     @Operation(summary = "分页获取操作日志")
-    public Result<Map<String, Object>> getAllLogs(
+    public Result<PageResponse<OperationLog>> getAllLogs(
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "20") int size) {
         int offset = (page - 1) * size;
         List<OperationLog> records = operationLogMapper.findPaged(offset, size);
         int total = operationLogMapper.countAll();
-        Map<String, Object> result = new HashMap<>();
-        result.put("records", records);
-        result.put("total", total);
-        result.put("page", page);
-        result.put("size", size);
-        return Result.success(result);
+        return Result.success(PageResponse.of(records, total, page, size));
     }
 }
