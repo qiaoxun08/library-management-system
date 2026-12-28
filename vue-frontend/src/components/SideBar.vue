@@ -37,11 +37,11 @@
         </el-dropdown>
       </div>
       <div class="menu-divider"></div>
-      <el-menu-item @click="showPasswordDialog = true">
+      <el-menu-item index="account-password" @click="showPasswordDialog = true">
         <el-icon><Lock /></el-icon>
         <span>{{ $t('common.text.changePassword') || '修改密码' }}</span>
       </el-menu-item>
-      <el-menu-item @click="handleLogout">
+      <el-menu-item index="account-logout" @click="handleLogout">
         <el-icon><SwitchButton /></el-icon>
         <span>{{ $t('common.text.logout') }}</span>
       </el-menu-item>
@@ -91,11 +91,11 @@
           </el-dropdown>
         </div>
         <div class="menu-divider"></div>
-        <el-menu-item @click="showPasswordDialog = true; drawerVisible = false">
+        <el-menu-item index="account-password" @click="showPasswordDialog = true; drawerVisible = false">
           <el-icon><Lock /></el-icon>
           <span>{{ $t('common.text.changePassword') || '修改密码' }}</span>
         </el-menu-item>
-        <el-menu-item @click="handleLogout">
+        <el-menu-item index="account-logout" @click="handleLogout">
           <el-icon><SwitchButton /></el-icon>
           <span>{{ $t('common.text.logout') }}</span>
         </el-menu-item>

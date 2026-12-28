@@ -202,6 +202,53 @@
     border-color: var(--el-border-color) !important;
     color: var(--el-text-color-regular);
   }
+
+  .stat-value,
+  .stat-label,
+  .quick-actions h3,
+  .tips-section h3,
+  .section-header h3,
+  .action-item,
+  .action-item span,
+  .queue-title,
+  .queue-meta,
+  .due-section h3,
+  .due-item,
+  .risk-item strong,
+  .risk-item span {
+    color: var(--el-text-color-primary) !important;
+  }
+
+  .stat-label,
+  .queue-meta,
+  .risk-item span,
+  .action-item span {
+    color: var(--el-text-color-secondary) !important;
+  }
+
+  .quick-actions h3,
+  .tips-section h3,
+  .section-header h3,
+  .stat-value,
+  .action-item,
+  .action-item span,
+  .queue-title,
+  .due-item,
+  .risk-item strong {
+    color: #f2f4f7 !important;
+  }
+
+  .action-item span,
+  .stat-label,
+  .queue-meta,
+  .risk-item span {
+    color: #aab4c0 !important;
+  }
+
+  .action-item {
+    background: var(--el-fill-color-extra-light) !important;
+    border: 1px solid var(--el-border-color) !important;
+  }
 }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {

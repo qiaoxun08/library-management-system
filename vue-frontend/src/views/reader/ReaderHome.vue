@@ -33,10 +33,10 @@
               <component :is="res.seatId ? 'Place' : 'Document'" />
             </el-icon>
             <span class="active-type">{{ res.seatId ? $t('reader.home.seatReserve') : $t('reader.home.bookReserve') }}</span>
-            <el-tag size="small" :type="res.status === 0 ? 'warning' : 'success'">{{ res.status === 0 ? $t('common.status.pending') : $t('common.status.approved') }}</el-tag>
+            <el-tag size="small" :type="res.status === 0 ? 'warning' : 'success'">{{ res.status === 0 ? $t('common.status.pendingApproval') : $t('common.status.approved') }}</el-tag>
           </div>
           <div class="active-card-body">
-            <div class="active-target">{{ res.seatNumber || res.seatId ? (res.area + ' ' + res.seatNumber) : (res.bookTitle || $t('reader.home.unknownBook')) }}</div>
+            <div class="active-target">{{ res.seatId ? [res.area, res.seatNumber].filter(Boolean).join(' ') : (res.bookTitle || $t('reader.home.unknownBook')) }}</div>
             <div class="active-time" v-if="res.endTime">{{ $t('reader.home.expiresAt') }}：{{ formatTime(res.endTime) }}</div>
           </div>
           <div class="active-card-actions" v-if="res.seatId && res.status === 1">

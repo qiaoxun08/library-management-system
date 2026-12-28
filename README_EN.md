@@ -10,9 +10,25 @@
 
 This repository organizes the system around three real workflows: **reader**, **librarian**, and **administrator**. It combines a Spring Boot service layer with a Vue 3 role-based workspace instead of presenting disconnected CRUD screens.
 
-![Library Management System product preview](assets/library-dashboard.svg)
+![Administrator workspace preview](assets/screenshots/admin-dashboard.jpg)
 
 [Quick start](#quick-start) · [Role workflows](#role-workflows) · [Documentation](#documentation)
+
+## Real UI previews
+
+These screenshots come from the locally running Vue 3 interface and show the real component system, navigation, and responsive layout. The data is synthetic demo data.
+
+<p align="center">
+  <img src="assets/screenshots/reader-dashboard.jpg" alt="Reader workspace" width="49%">
+  <img src="assets/screenshots/librarian-dashboard.jpg" alt="Librarian workspace" width="49%">
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/admin-dashboard.jpg" alt="Administrator workspace" width="49%">
+  <img src="assets/screenshots/reader-mobile.jpg" alt="Reader mobile workspace" width="32%">
+</p>
+
+Entry screens: [administrator login](assets/screenshots/admin-login.jpg) · [reader login](assets/screenshots/reader-login.jpg)
 
 ## Three workspaces
 

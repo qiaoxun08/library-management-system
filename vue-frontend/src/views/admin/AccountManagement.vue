@@ -113,8 +113,8 @@
           </el-form-item>
           <el-form-item v-if="currentType === 'librarian'" :label="$t('common.field.status')">
             <el-radio-group v-model="form.status">
-              <el-radio :label="1">{{ $t('common.status.enabled') }}</el-radio>
-              <el-radio :label="0">{{ $t('common.status.disabled') }}</el-radio>
+              <el-radio :value="1">{{ $t('common.status.enabled') }}</el-radio>
+              <el-radio :value="0">{{ $t('common.status.disabled') }}</el-radio>
             </el-radio-group>
           </el-form-item>
         </template>
@@ -131,8 +131,8 @@
           </el-form-item>
           <el-form-item :label="$t('common.field.gender')">
             <el-radio-group v-model="form.gender">
-              <el-radio :label="1">{{ $t('common.gender.male') }}</el-radio>
-              <el-radio :label="0">{{ $t('common.gender.female') }}</el-radio>
+              <el-radio :value="1">{{ $t('common.gender.male') }}</el-radio>
+              <el-radio :value="0">{{ $t('common.gender.female') }}</el-radio>
             </el-radio-group>
           </el-form-item>
           <el-form-item :label="$t('common.field.department')">
@@ -146,8 +146,8 @@
           </el-form-item>
           <el-form-item :label="$t('common.field.status')">
             <el-radio-group v-model="form.status">
-              <el-radio :label="1">{{ $t('common.status.normal') }}</el-radio>
-              <el-radio :label="0">{{ $t('common.status.disabled') }}</el-radio>
+              <el-radio :value="1">{{ $t('common.status.normal') }}</el-radio>
+              <el-radio :value="0">{{ $t('common.status.disabled') }}</el-radio>
             </el-radio-group>
           </el-form-item>
         </template>

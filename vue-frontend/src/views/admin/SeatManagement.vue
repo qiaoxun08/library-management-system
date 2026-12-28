@@ -69,9 +69,9 @@
         </el-form-item>
         <el-form-item :label="$t('common.field.status')">
           <el-radio-group v-model="seatForm.status">
-            <el-radio :label="0">{{ $t('common.seatStatus.available') }}</el-radio>
-            <el-radio :label="1">{{ $t('common.seatStatus.occupied') }}</el-radio>
-            <el-radio :label="2">{{ $t('common.seatStatus.reserved') }}</el-radio>
+            <el-radio :value="0">{{ $t('common.seatStatus.available') }}</el-radio>
+            <el-radio :value="1">{{ $t('common.seatStatus.occupied') }}</el-radio>
+            <el-radio :value="2">{{ $t('common.seatStatus.reserved') }}</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>

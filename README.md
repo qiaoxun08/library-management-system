@@ -12,11 +12,27 @@
 
 面向高校图书馆场景的全栈管理系统。它不是一组孤立的 CRUD 页面，而是围绕**读者、图书管理员、管理员**三种角色组织起来的业务工作台。
 
-![Library Management System product preview](assets/library-dashboard.svg)
+![Administrator workspace preview](assets/screenshots/admin-dashboard.jpg)
 
 [快速开始](#快速开始) · [产品总览](#产品总览) · [核心流程](#三条核心流程) · [文档入口](#文档入口) · [English](README_EN.md)
 
 > **本地可运行、可部署、可继续演进的开源图书馆产品基线。**
+
+## 真实界面预览
+
+以下截图来自本地运行的 Vue 3 界面，展示真实组件、导航和响应式布局；其中的数据为合成演示数据。
+
+<p align="center">
+  <img src="assets/screenshots/reader-dashboard.jpg" alt="Reader workspace" width="49%">
+  <img src="assets/screenshots/librarian-dashboard.jpg" alt="Librarian workspace" width="49%">
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/admin-dashboard.jpg" alt="Administrator workspace" width="49%">
+  <img src="assets/screenshots/reader-mobile.jpg" alt="Reader mobile workspace" width="32%">
+</p>
+
+登录入口也使用同一套视觉系统：[管理员登录](assets/screenshots/admin-login.jpg) · [读者登录](assets/screenshots/reader-login.jpg)
 
 ## 先看这三个工作台
 
@@ -155,7 +171,8 @@ library-management-system/
 │   ├── src/views/                          # 三类角色工作台
 │   └── tests/                              # 前端工具测试
 ├── scripts/                                # 验证、备份、恢复、健康和性能脚本
-├── assets/                                 # README 展示图
+├── assets/                                 # README 展示图与界面截图
+│   └── screenshots/                        # 合成演示数据的真实 UI 截图
 ├── docs/                                   # API、RBAC、架构和安全文档
 ├── docker-compose.yml
 └── README_EN.md

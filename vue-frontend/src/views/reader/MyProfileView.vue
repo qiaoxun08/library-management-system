@@ -14,8 +14,8 @@
         </el-form-item>
         <el-form-item :label="$t('reader.profile.gender')">
           <el-radio-group v-model="profileForm.gender">
-            <el-radio :label="1">{{ $t('common.status.male') }}</el-radio>
-            <el-radio :label="0">{{ $t('common.status.female') }}</el-radio>
+            <el-radio :value="1">{{ $t('common.status.male') }}</el-radio>
+            <el-radio :value="0">{{ $t('common.status.female') }}</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item :label="$t('reader.profile.department')" prop="department">
