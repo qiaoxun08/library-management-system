@@ -174,6 +174,34 @@
     background: var(--el-bg-color);
     color: var(--el-text-color-regular);
   }
+
+  .stat-card,
+  .quick-actions,
+  .tips-section,
+  .work-queue,
+  .risk-overview,
+  .due-section,
+  .active-section,
+  .recommend-section,
+  .table-card,
+  .search-section {
+    background: var(--el-bg-color) !important;
+    border-color: var(--el-border-color) !important;
+    color: var(--el-text-color-regular);
+  }
+
+  .welcome-banner {
+    color: #fff;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+  }
+
+  .queue-item,
+  .due-item,
+  .risk-item {
+    background: var(--el-fill-color-extra-light) !important;
+    border-color: var(--el-border-color) !important;
+    color: var(--el-text-color-regular);
+  }
 }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
