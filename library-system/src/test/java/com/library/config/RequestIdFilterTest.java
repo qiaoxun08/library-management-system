@@ -26,6 +26,7 @@ class RequestIdFilterTest {
         filter.doFilter(request, response, new MockFilterChain());
 
         assertEquals("trace-123", response.getHeader(RequestIdFilter.REQUEST_ID_HEADER));
+        assertEquals("no-store", response.getHeader("Cache-Control"));
         assertNull(MDC.get(RequestIdFilter.REQUEST_ID_MDC_KEY));
     }
 

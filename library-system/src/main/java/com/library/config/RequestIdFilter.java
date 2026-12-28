@@ -30,6 +30,8 @@ public class RequestIdFilter extends OncePerRequestFilter {
         String requestId = resolveRequestId(request);
         MDC.put(REQUEST_ID_MDC_KEY, requestId);
         response.setHeader(REQUEST_ID_HEADER, requestId);
+        response.setHeader("Cache-Control", "no-store");
+        response.setHeader("Pragma", "no-cache");
         try {
             filterChain.doFilter(request, response);
         } finally {

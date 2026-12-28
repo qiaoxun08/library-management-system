@@ -26,7 +26,7 @@ pre_restore="backups/pre-restore-$(date +%Y%m%d-%H%M%S).sql.gz"
 
 gunzip -c "$backup_file" \
   | docker compose exec -T mysql sh -c \
-    'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" library_system'
+    'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysql -uroot library_system'
 
 echo "Restore completed from: $backup_file"
 echo "Pre-restore snapshot: $pre_restore"

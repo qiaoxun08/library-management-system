@@ -8,7 +8,7 @@ output="${1:-backups/library-$(date +%Y%m%d-%H%M%S).sql.gz}"
 mkdir -p "$(dirname "$output")"
 
 docker compose exec -T mysql sh -c \
-  'exec mysqldump --single-transaction --quick --routines --triggers -uroot -p"$MYSQL_ROOT_PASSWORD" library_system' \
+  'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysqldump --single-transaction --quick --routines --triggers -uroot library_system' \
   | gzip > "$output"
 
 gzip -t "$output"
