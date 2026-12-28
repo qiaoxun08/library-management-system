@@ -1,12 +1,12 @@
-# University Library Management System
-
-**Follow the last copy of a book from the catalog to the checkout desk and back.** Three workspaces share the same inventory, loans and reservation records. Built with Spring Boot 3.5, Vue 3, MySQL and Redis.
+[![University Library Management System](assets/cover-en.png)](#role-tour)
 
 [**Run the demo**](#run-the-demo) · [Role tour](#role-tour) · [Explore the code](#explore-the-code) · [简体中文](README.md)
 
-[![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**Two readers want the last copy. Who gets it?** Follow one book across three Vue workspaces, then trace the stock update, permissions and audit trail through Spring Boot and MySQL.
 
-[![Admin dashboard and mobile reader view with synthetic records](assets/hero-device-showcase.jpg)](#role-tour)
+![Checking out the last copy, viewing the due date and returning the loan](assets/circulation.gif)
+
+*Recorded in the Vue app with simulated API responses. A fresh demo creates accounts and starts with an empty catalog.*
 
 ## Run the demo
 
@@ -28,7 +28,7 @@ On a fresh checkout, [the setup script](scripts/setup-demo-env.sh) creates a pri
 | [Librarian](http://localhost/login) | `librarian` | Choose the librarian role and open circulation. |
 | [Reader](http://localhost/student/login) | `20260001` | Look up a title and check your loans. |
 
-**A fresh database starts with demo accounts.** The screenshots use synthetic activity. Create a book to populate your first loan. Sign out between roles or use separate browser profiles.
+Sign out between roles or use separate browser profiles.
 
 <details>
 <summary>Already have an environment, or a service is still starting?</summary>
@@ -43,10 +43,6 @@ On a fresh checkout, [the setup script](scripts/setup-demo-env.sh) creates a pri
 
 ## Role tour
 
-| Reader | Administrator |
-| --- | --- |
-| ![Reader navigating the library](assets/demo-reader.gif) | ![Administrator exploring the dashboard](assets/demo-admin.gif) |
-
 ### Try a one-copy checkout
 
 1. **Administrator** · Enter an ISBN, title and author in [book management](http://localhost/admin/books). Set total and available copies to `1`.
@@ -56,6 +52,10 @@ On a fresh checkout, [the setup script](scripts/setup-demo-env.sh) creates a pri
 
 <details>
 <summary>Open all three workspaces, mobile view and login screens</summary>
+
+| Reader | Administrator |
+| --- | --- |
+| ![Reader navigating the library](assets/demo-reader.gif) | ![Administrator exploring the dashboard](assets/demo-admin.gif) |
 
 **Reader** · Catalog, renewals, seat reservations, check-in, reviews and notifications.
 
@@ -108,3 +108,5 @@ The integration tests use H2. To check the full local development setup, run `./
 If the checkout example helped you build your own system, consider a star. For a bug report, include the role, action and expected outcome. Remove credentials and reader details first.
 
 [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
+
+[![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

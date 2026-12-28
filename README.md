@@ -1,12 +1,12 @@
-# 高校图书馆管理系统
-
-**一本书只剩最后一册，借出、续借、归还时，三个角色分别能看到什么？** 用 Spring Boot 3.5 和 Vue 3 跑一遍完整流程，再沿着业务代码查看库存、座位预约、权限和审计记录如何关联。
+[![高校图书馆管理系统 · Spring Boot + Vue 3](assets/cover.png)](#跟着借一本书)
 
 [**本地启动**](#本地启动) · [跟着借一本书](#跟着借一本书) · [从业务读源码](#从业务读源码) · [English](README_EN.md)
 
-[![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**两个人同时借最后一册书，谁能借到？** 在读者、馆员和管理员三个工作台体验借还与座位预约，再到 Spring Boot 和 MySQL 里追踪库存、权限与审计记录。
 
-[![管理员桌面看板与读者手机端并排展示，使用合成演示数据](assets/hero-device-showcase.jpg)](#跟着借一本书)
+![图书借出、读者核对到期日、馆员归还与库存恢复](assets/circulation.gif)
+
+*使用真实 Vue 页面和合成接口数据录制。新建演示库会创建账号，馆藏需要自行添加。*
 
 ## 本地启动
 
@@ -28,7 +28,7 @@ docker compose up -d --build --wait
 | [馆员](http://localhost/login) | `librarian` | 选择图书管理员角色，打开借还管理 |
 | [读者](http://localhost/student/login) | `20260001` | 搜索图书，查看自己的借阅记录 |
 
-**新库会创建演示账号，截图中的馆藏和借阅数据需要自行添加。** 可以从下面这本只有一册的样书开始。切换角色时先退出登录，或使用不同的浏览器配置文件。
+切换角色时先退出登录，或使用不同的浏览器配置文件。
 
 <details>
 <summary>已有 .env、端口被占用或服务一直没就绪？</summary>
@@ -43,10 +43,6 @@ docker compose up -d --build --wait
 
 ## 跟着借一本书
 
-| 读者端 | 管理端 |
-| --- | --- |
-| ![读者浏览图书馆工作台](assets/demo-reader.gif) | ![管理员查看运营看板](assets/demo-admin.gif) |
-
 1. **管理员建档** · 在[图书管理](http://localhost/admin/books)录入一本样书，填写 ISBN、书名和作者，把总册数和可借册数都设为 `1`。
 2. **馆员借出** · 在[借还管理](http://localhost/librarian/borrow)选择读者 `20260001` 和刚录入的书，确认借出。
 3. **读者核对** · 在[我的借阅](http://localhost/reader/borrowings)查看到期时间，记下借阅编号，再搜书看看还剩几册可借。
@@ -54,6 +50,10 @@ docker compose up -d --build --wait
 
 <details>
 <summary>展开查看三个工作台、手机端和登录页</summary>
+
+| 读者端 | 管理端 |
+| --- | --- |
+| ![读者浏览图书馆工作台](assets/demo-reader.gif) | ![管理员查看运营看板](assets/demo-admin.gif) |
 
 **读者端** · 检索图书、续借、预约座位、签到、写书评和查看通知。
 
@@ -106,3 +106,5 @@ mvn -Dtest=BorrowingFlowIntegrationTest,SeatReservationFlowIntegrationTest,Permi
 如果这条借还流程帮你理解了多角色系统的设计，欢迎点个 Star。反馈问题时，写清角色、操作和预期结果就很有帮助，请隐去凭据和读者信息。
 
 [架构](ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [更新记录](CHANGELOG.md) · [MIT](LICENSE)
+
+[![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
