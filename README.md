@@ -5,6 +5,7 @@
 [![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)](https://openjdk.org/)
 [![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6db33f?logo=springboot)](https://spring.io/projects/spring-boot)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](docker-compose.yml)
 [![中文文档](https://img.shields.io/badge/文档-中文-2f74c0)](README.md)
 
 > **把图书、座位、借阅、预约、书评和运营审计，做成一套真正可运行的高校图书馆产品。**
@@ -12,6 +13,20 @@
 面向高校图书馆场景的全栈管理系统。它不是一组孤立的 CRUD 页面，而是围绕**读者、图书管理员、管理员**三种角色组织起来的业务工作台。
 
 ![Library Management System product preview](assets/library-dashboard.svg)
+
+[快速开始](#快速开始) · [产品总览](#产品总览) · [核心流程](#三条核心流程) · [文档入口](#文档入口) · [English](README_EN.md)
+
+> **本地可运行、可部署、可继续演进的开源图书馆产品基线。**
+
+## 先看这三个工作台
+
+![Reader, librarian and administrator workspaces](assets/role-workspaces.svg)
+
+| 入口 | 你会先看到什么 | 适合谁 |
+|---|---|---|
+| [读者工作台](#读者从发现到归还) | 到期提醒、预约、座位、罚款和通知 | 借阅和学习的日常入口 |
+| [图书管理员工作台](#图书管理员从待办到闭环) | 借还、审批、逾期和异常队列 | 服务台和流通岗位 |
+| [管理工作台](#管理员从数据到治理) | 风险、库存、账号、规则和审计 | 馆务和系统治理 |
 
 ## 为什么值得看
 
@@ -145,6 +160,12 @@ library-management-system/
 ├── docker-compose.yml
 └── README_EN.md
 ```
+
+## 项目定位
+
+- **它是**：一个可本地启动、可部署、可阅读源码的高校图书馆全栈基线。
+- **它包含**：三条角色流程、版本化数据库迁移、权限矩阵、审计记录、健康检查和验证脚本。
+- **它不包含**：线上托管地址、真实学校数据、默认密码或未经脱敏的真实截图。
 
 ## 文档入口
 

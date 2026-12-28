@@ -4,12 +4,25 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)](https://openjdk.org/)
 [![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](https://vuejs.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](docker-compose.yml)
 
 > **A full-stack university library product for books, borrowing, reservations, seats, reviews, and operational auditability.**
 
 This repository organizes the system around three real workflows: **reader**, **librarian**, and **administrator**. It combines a Spring Boot service layer with a Vue 3 role-based workspace instead of presenting disconnected CRUD screens.
 
 ![Library Management System product preview](assets/library-dashboard.svg)
+
+[Quick start](#quick-start) · [Role workflows](#role-workflows) · [Documentation](#documentation)
+
+## Three workspaces
+
+![Reader, librarian and administrator workspaces](assets/role-workspaces.svg)
+
+| Entry | What you see first | Best for |
+|---|---|---|
+| Reader workspace | Due dates, reservations, seats, fines, notices | Daily borrowing and study |
+| Librarian workspace | Borrow/return queue, approvals, overdue follow-up | Desk and circulation work |
+| Administrator workspace | Risk, inventory, accounts, rules, audit | Library operations and governance |
 
 ## What is included
 

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" role="img" aria-labelledby="title desc">
+  <title id="title">Three role workspaces</title>
+  <desc id="desc">Illustrative reader, librarian and administrator workspaces with synthetic data.</desc>
+  <rect width="1600" height="760" fill="#f5f1e8"/>
+  <text x="72" y="70" fill="#24323d" font-family="Arial, sans-serif" font-size="38" font-weight="700">Three workspaces. One library operation.</text>
+  <text x="72" y="108" fill="#7b827f" font-family="Arial, sans-serif" font-size="18">Each role starts with the work that matters next.</text>
+
+  <g transform="translate(72 156)">
+    <rect width="452" height="516" rx="26" fill="#fffdf8" stroke="#d8d0c2" stroke-width="2"/>
+    <rect width="452" height="78" rx="26" fill="#f2e9eb"/>
+    <rect x="28" y="23" width="98" height="30" rx="15" fill="#a85454"/>
+    <text x="48" y="43" fill="#fffdf8" font-family="Arial, sans-serif" font-size="13" font-weight="700">READER</text>
+    <text x="28" y="126" fill="#24323d" font-family="Arial, sans-serif" font-size="25" font-weight="700">Your next library task</text>
+    <rect x="28" y="158" width="396" height="92" rx="18" fill="#fff2df" stroke="#ead1ad" stroke-width="2"/>
+    <text x="52" y="190" fill="#8d7352" font-family="Arial, sans-serif" font-size="13" font-weight="700">DUE SOON</text>
+    <text x="52" y="224" fill="#24323d" font-family="Arial, sans-serif" font-size="18" font-weight="700">Designing Data-Intensive Applications</text>
+    <text x="52" y="247" fill="#8d7352" font-family="Arial, sans-serif" font-size="13">Due in 2 days · renew or return</text>
+    <rect x="28" y="276" width="396" height="64" rx="16" fill="#f8f5ee"/>
+    <circle cx="58" cy="308" r="12" fill="#6b8f71"/>
+    <text x="82" y="303" fill="#24323d" font-family="Arial, sans-serif" font-size="15" font-weight="700">Seat reservation</text>
+    <text x="82" y="326" fill="#7b827f" font-family="Arial, sans-serif" font-size="13">Check in before 10:30</text>
+    <rect x="28" y="364" width="190" height="42" rx="21" fill="#24323d"/>
+    <text x="70" y="391" fill="#fffdf8" font-family="Arial, sans-serif" font-size="14" font-weight="700">Browse books</text>
+    <rect x="234" y="364" width="190" height="42" rx="21" fill="#eef2eb" stroke="#cbd9c9" stroke-width="2"/>
+    <text x="277" y="391" fill="#557260" font-family="Arial, sans-serif" font-size="14" font-weight="700">My borrowing</text>
+    <text x="28" y="458" fill="#7b827f" font-family="Arial, sans-serif" font-size="13">Search · borrow · reserve · check in · review</text>
+    <rect x="28" y="484" width="396" height="1" fill="#e2dbcf"/>
+  </g>
+
+  <g transform="translate(574 156)">
+    <rect width="452" height="516" rx="26" fill="#fffdf8" stroke="#d8d0c2" stroke-width="2"/>
+    <rect width="452" height="78" rx="26" fill="#fff2df"/>
+    <rect x="28" y="23" width="124" height="30" rx="15" fill="#c18352"/>
+    <text x="47" y="43" fill="#fffdf8" font-family="Arial, sans-serif" font-size="13" font-weight="700">LIBRARIAN</text>
+    <text x="28" y="126" fill="#24323d" font-family="Arial, sans-serif" font-size="25" font-weight="700">Work queue</text>
+    <rect x="28" y="158" width="396" height="82" rx="18" fill="#f8f5ee"/>
+    <circle cx="58" cy="199" r="12" fill="#c18352"/>
+    <text x="82" y="193" fill="#24323d" font-family="Arial, sans-serif" font-size="15" font-weight="700">Reservation approvals</text>
+    <text x="82" y="218" fill="#7b827f" font-family="Arial, sans-serif" font-size="13">12 waiting for review</text>
+    <rect x="28" y="264" width="396" height="82" rx="18" fill="#f8f5ee"/>
+    <circle cx="58" cy="305" r="12" fill="#a85454"/>
+    <text x="82" y="299" fill="#24323d" font-family="Arial, sans-serif" font-size="15" font-weight="700">Overdue follow-up</text>
+    <text x="82" y="324" fill="#7b827f" font-family="Arial, sans-serif" font-size="13">6 records need a decision</text>
+    <rect x="28" y="370" width="396" height="82" rx="18" fill="#f8f5ee"/>
+    <circle cx="58" cy="411" r="12" fill="#6b8f71"/>
+    <text x="82" y="405" fill="#24323d" font-family="Arial, sans-serif" font-size="15" font-weight="700">Borrow / return desk</text>
+    <text x="82" y="430" fill="#7b827f" font-family="Arial, sans-serif" font-size="13">Fast actions for the counter</text>
+    <rect x="28" y="484" width="396" height="1" fill="#e2dbcf"/>
+    <text x="28" y="516" fill="#7b827f" font-family="Arial, sans-serif" font-size="13">Approve · lend · return · resolve · audit</text>
+  </g>
+
+  <g transform="translate(1076 156)">
+    <rect width="452" height="516" rx="26" fill="#fffdf8" stroke="#d8d0c2" stroke-width="2"/>
+    <rect width="452" height="78" rx="26" fill="#eef2eb"/>
+    <rect x="28" y="23" width="104" height="30" rx="15" fill="#6b8f71"/>
+    <text x="47" y="43" fill="#fffdf8" font-family="Arial, sans-serif" font-size="13" font-weight="700">ADMIN</text>
+    <text x="28" y="126" fill="#24323d" font-family="Arial, sans-serif" font-size="25" font-weight="700">Operations pulse</text>
+    <rect x="28" y="158" width="188" height="92" rx="18" fill="#e8eef5"/>
+    <text x="52" y="190" fill="#647889" font-family="Arial, sans-serif" font-size="13" font-weight="700">SEATS FREE</text>
+    <text x="52" y="228" fill="#24323d" font-family="Arial, sans-serif" font-size="32" font-weight="700">64%</text>
+    <rect x="236" y="158" width="188" height="92" rx="18" fill="#f2e9eb"/>
+    <text x="260" y="190" fill="#936d75" font-family="Arial, sans-serif" font-size="13" font-weight="700">RISKS</text>
+    <text x="260" y="228" fill="#24323d" font-family="Arial, sans-serif" font-size="32" font-weight="700">6</text>
+    <text x="28" y="292" fill="#7b827f" font-family="Arial, sans-serif" font-size="13" font-weight="700">BORROWING ACTIVITY</text>
+    <path d="M28 392 C82 356 106 376 150 342 S232 372 268 316 S350 350 424 286" fill="none" stroke="#6b8f71" stroke-width="9" stroke-linecap="round"/>
+    <line x1="28" y1="430" x2="424" y2="430" stroke="#ded6c8" stroke-width="2"/>
+    <text x="28" y="458" fill="#7b827f" font-family="Arial, sans-serif" font-size="13">Trend · utilization · risk · audit</text>
+    <rect x="28" y="484" width="396" height="1" fill="#e2dbcf"/>
+    <text x="28" y="516" fill="#7b827f" font-family="Arial, sans-serif" font-size="13">Configure · govern · export · understand</text>
+  </g>
+</svg>
