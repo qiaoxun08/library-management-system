@@ -1,133 +1,142 @@
-# Library Management System — Spring Boot + Vue
+# University Library Management System — Spring Boot + Vue
 
 [![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)](https://openjdk.org/)
-[![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](https://vuejs.org/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](docker-compose.yml)
+[![Java 17](https://img.shields.io/badge/Java-17-orange?logo=openjdk)](https://openjdk.org/)
+[![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![GitHub stars](https://img.shields.io/github/stars/qiaoxun08/library-management-system?style=for-the-badge&logo=github&label=Star)](https://github.com/qiaoxun08/library-management-system/stargazers)
 
-> **A full-stack university library product for books, borrowing, reservations, seats, reviews, and operational auditability.**
+> **A full-stack university library system for borrowing, seats, reviews, RBAC, audit, and operations.**
 
-This repository organizes the system around three real workflows: **reader**, **librarian**, and **administrator**. It combines a Spring Boot service layer with a Vue 3 role-based workspace instead of presenting disconnected CRUD screens.
+![University Library Management System hero](assets/hero-device-showcase.jpg)
 
-![Three real library workspaces](assets/readme-cover.jpg)
+[Quick start](#2-minute-quick-start) · [Interfaces](#core-interface-tour) · [Architecture](#architecture) · [中文](README.md)
 
-[Quick start](#quick-start) · [Role workflows](#role-workflows) · [Documentation](#documentation)
+## Core experience
 
-**If this project saves you time, please consider starring the repository: [Star this repository →](https://github.com/qiaoxun08/library-management-system/stargazers)**
+<p align="center">
+  <img src="assets/demo-reader.gif" alt="Reader workflow demo" width="49%">
+  <img src="assets/demo-admin.gif" alt="Administrator workflow demo" width="49%">
+</p>
 
-### Clone in 60 seconds
+The demos are recorded from the locally running Vue 3 interface with synthetic data.
+
+## Why this is not ordinary CRUD
+
+| Typical course project | This project |
+|---|---|
+| Independent screens | Reader, librarian, and administrator collaborate on one business flow |
+| Scattered status checks | State transitions, inventory, reservations, and check-ins have explicit rules |
+| `ROLE_ADMIN` as the permission model | Resource, action, scope, ownership, and audit concerns are separated |
+| Starts locally | Docker, Flyway, health checks, recovery, tests, and CI are all present |
+| Fake screenshots | Real UI captures, responsive views, and repeatable local demo initialization |
+
+### Engineering depth
+
+- Flyway V1-V8 with integrity constraints and active-record guards.
+- Conditional state updates and `409` conflict responses for concurrent mutations.
+- Role permissions plus request ID, outcome, target ID, and error audit records.
+- Backup, pre-restore snapshots, readiness checks, performance smoke, and validation scripts.
+- Responsive Vue workspaces with Light/Dark, 320px mobile support, focus visibility, and reduced motion.
+
+## Core interface tour
+
+### Reader
+
+![Reader workspace](assets/screenshots/reader-dashboard.jpg)
+
+Search, borrow, renew, return, reserve seats, check in, review, and follow up on due dates.
+
+### Librarian
+
+![Librarian workspace](assets/screenshots/librarian-dashboard.jpg)
+
+Borrow/return queue, approvals, overdue follow-up, fines, exceptions, and audit in one workspace.
+
+### Administrator
+
+![Administrator workspace](assets/screenshots/admin-dashboard.jpg)
+
+Trends, seat utilization, risk, inventory, accounts, rules, blacklist, logs, and exports.
+
+<details>
+<summary>Mobile and entry screens</summary>
+
+<p align="center">
+  <img src="assets/screenshots/reader-mobile.jpg" alt="Reader mobile workspace" width="32%">
+</p>
+
+[Administrator login](assets/screenshots/admin-login.jpg) · [Reader login](assets/screenshots/reader-login.jpg)
+</details>
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Reader / Librarian / Administrator] --> V[Vue 3 + Element Plus]
+    V --> N[Nginx]
+    N --> A[Spring Boot API]
+    A --> D[Domain Rules]
+    D --> M[MyBatis]
+    M --> DB[(MySQL 8)]
+    A --> R[(Redis)]
+    A --> F[Flyway]
+    A --> L[RBAC + Audit]
+    C[Docker Compose] --> V
+    C --> A
+    C --> DB
+    C --> R
+```
+
+## 2-minute quick start
 
 ```bash
 git clone https://github.com/qiaoxun08/library-management-system.git
 cd library-management-system
-cp .env.example .env
+./scripts/setup-demo-env.sh
 docker compose up -d
 ```
 
-![Tests](https://img.shields.io/badge/tests-117%20passed-success?style=flat-square)
-![Migrations](https://img.shields.io/badge/Flyway-8%20migrations-blue?style=flat-square)
-![Workspaces](https://img.shields.io/badge/workspaces-3%20roles-orange?style=flat-square)
-![Production audit](https://img.shields.io/badge/npm%20production%20audit-passed-success?style=flat-square)
+`setup-demo-env.sh` creates only a local `.env`, generates random demo credentials, and prints the three login accounts. No real password is stored in the repository.
 
-## Why clone it
+<details>
+<summary>Production environment</summary>
 
-- Clear role workflows, real UI screenshots, and a fast local start.
-- Production-shaped foundations: Flyway, RBAC, audit, health checks, backups, and CI.
-- Synthetic demo data only; no real school, reader, borrowing, or private configuration data.
-- Clean boundaries for continued full-stack development.
+Copy `.env.example` and configure `DB_PASSWORD`, `REDIS_PASSWORD`, `JWT_SECRET`, `AES_SECRET_KEY`, and the first administrator values. Keep `DEMO_MODE=false` in production.
+</details>
 
-## Who it is for
+<details>
+<summary>Repository map</summary>
 
-| Use case | Why it fits |
-|---|---|
-| Coursework / capstone projects | Complete frontend, backend, database, permissions, tests, and deployment |
-| University library prototypes | Borrowing, seats, reservations, fines, notices, and audit workflows |
-| Full-stack learning | Read the implementation through three concrete role flows |
-| Extending a real product | Add mobile, open APIs, recommendations, smart seats, or analytics |
-
-## Understand it in 3 minutes
-
-1. Review the real interface previews above.
-2. Run `docker compose up -d` and verify the local startup path.
-3. Read the [API contract baseline](docs/API_CONTRACT.md).
-4. Explore `library-system/src/main/java/com/library/domain` for state rules and constraints.
-
-## Real UI previews
-
-These screenshots come from the locally running Vue 3 interface and show the real component system, navigation, and responsive layout. The data is synthetic demo data.
-
-<p align="center">
-  <img src="assets/screenshots/reader-dashboard.jpg" alt="Reader workspace" width="49%">
-  <img src="assets/screenshots/librarian-dashboard.jpg" alt="Librarian workspace" width="49%">
-</p>
-
-<p align="center">
-  <img src="assets/screenshots/admin-dashboard.jpg" alt="Administrator workspace" width="49%">
-  <img src="assets/screenshots/reader-mobile.jpg" alt="Reader mobile workspace" width="32%">
-</p>
-
-Entry screens: [administrator login](assets/screenshots/admin-login.jpg) · [reader login](assets/screenshots/reader-login.jpg)
-
-## Three workspaces
-
-![Reader, librarian and administrator workspaces](assets/role-workspaces.svg)
-
-| Entry | What you see first | Best for |
-|---|---|---|
-| Reader workspace | Due dates, reservations, seats, fines, notices | Daily borrowing and study |
-| Librarian workspace | Borrow/return queue, approvals, overdue follow-up | Desk and circulation work |
-| Administrator workspace | Risk, inventory, accounts, rules, audit | Library operations and governance |
-
-## What is included
-
-- Borrowing, renewal, return, fines, book reservations, seat reservations, check-in/check-out, reviews, notifications, blacklist, and audit logs.
-- Role-specific workspaces for readers, librarians, and administrators.
-- Flyway migrations, RBAC, JWT, request correlation, health/readiness endpoints, conditional state updates, and database integrity constraints.
-- Docker Compose deployment, backup/recovery scripts, production dependency auditing, and CI checks.
-
-## Role workflows
-
-![Reader, librarian and administrator workflow](assets/library-flow.svg)
-
-| Role | Primary work | Workspace focus |
-|---|---|---|
-| Reader | Discover, borrow, reserve, review | Due dates, pending reservations, seat check-in, fines, notifications |
-| Librarian | Operate and resolve exceptions | Borrow/return queue, approvals, overdue follow-up, fines |
-| Administrator | Govern and understand operations | Trends, utilization, risk, inventory, accounts, audit |
-
-## Quick start
-
-```bash
-cp .env.example .env
-# Fill in database, Redis, JWT, AES, and first-admin values
-docker compose up -d
+```text
+library-system/src/main/java/com/library/        # controllers, services, domain rules, mappers
+library-system/src/main/resources/db/migration/  # Flyway migrations
+vue-frontend/src/views/                         # role workspaces
+assets/                                         # real screenshots and demo GIFs
+scripts/                                        # validation, demo, backup, recovery
+docs/                                           # API, RBAC, architecture, security
 ```
+</details>
 
-- Frontend: `http://localhost`
-- API: `http://localhost:8080/api`
+<details>
+<summary>Documentation and validation</summary>
 
-The first administrator is created only from environment variables. The repository does not include default passwords, real reader data, private configuration, or production database addresses.
-
-## Validate
-
-```bash
-./scripts/validate.sh
-```
-
-The validation baseline includes backend tests, frontend tests and production build, production npm audit, Flyway migration safety checks, shell syntax checks, and Docker Compose configuration validation.
-
-## Documentation
-
-- [Chinese README](README.md)
-- [Architecture](ARCHITECTURE.md)
 - [API contract baseline](docs/API_CONTRACT.md)
 - [RBAC matrix](docs/RBAC_MATRIX.md)
+- [Architecture](ARCHITECTURE.md)
 - [Dependency scan](docs/DEPENDENCY_SCAN.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 
+```bash
+./scripts/validate.sh
+```
+</details>
+
+## Data boundaries
+
+The demo UI uses synthetic data. This repository does not include real schools, readers, borrowing records, passwords, database addresses, or unredacted screenshots.
+
 ## License
 
-MIT.
+[MIT](LICENSE)

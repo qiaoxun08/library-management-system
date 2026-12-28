@@ -1,15 +1,19 @@
 ---
 name: Bug report
-about: Report a reproducible problem
+about: Report a reproducible problem with enough evidence to fix it
 title: "[Bug] "
 labels: bug
 ---
 
-## What happened?
+## Summary
 
-## What did you expect?
+What happened?
 
-## Steps to reproduce
+## Expected behavior
+
+What should happen instead?
+
+## Reproduction
 
 1.
 2.
@@ -17,8 +21,18 @@ labels: bug
 
 ## Environment
 
-- Version:
+- Commit / version:
+- OS:
 - Browser / JDK / MySQL / Redis:
-- Deployment: Docker or manual
+- Docker or manual deployment:
 
-## Additional context
+## Evidence
+
+- Screenshot or short recording:
+- Sanitized logs or request IDs:
+
+## Checklist
+
+- [ ] I can reproduce this from a clean checkout.
+- [ ] I removed passwords, tokens, real user data, and private configuration.
+- [ ] I searched existing issues before submitting.
