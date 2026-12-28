@@ -23,6 +23,7 @@ echo "== Backend tests =="
 
 echo "== Frontend dependencies and build =="
 (cd vue-frontend && npm ci)
+(cd vue-frontend && npm test)
 (cd vue-frontend && npm audit --omit=dev --audit-level=high)
 (cd vue-frontend && npm run build)
 
