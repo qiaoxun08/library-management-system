@@ -17,6 +17,20 @@ This repository organizes the system around three real workflows: **reader**, **
 
 **If this project saves you time, please consider starring the repository: [Star this repository →](https://github.com/qiaoxun08/library-management-system/stargazers)**
 
+### Clone in 60 seconds
+
+```bash
+git clone https://github.com/qiaoxun08/library-management-system.git
+cd library-management-system
+cp .env.example .env
+docker compose up -d
+```
+
+![Tests](https://img.shields.io/badge/tests-117%20passed-success?style=flat-square)
+![Migrations](https://img.shields.io/badge/Flyway-8%20migrations-blue?style=flat-square)
+![Workspaces](https://img.shields.io/badge/workspaces-3%20roles-orange?style=flat-square)
+![Production audit](https://img.shields.io/badge/npm%20production%20audit-passed-success?style=flat-square)
+
 ## Why clone it
 
 - Clear role workflows, real UI screenshots, and a fast local start.

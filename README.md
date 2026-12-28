@@ -21,6 +21,20 @@
 
 **如果你在找一套能直接 clone、跑起来、继续开发的高校图书馆全栈项目，欢迎点个 Star 支持：[Star this repository →](https://github.com/qiaoxun08/library-management-system/stargazers)**
 
+### 60 秒 Clone
+
+```bash
+git clone https://github.com/qiaoxun08/library-management-system.git
+cd library-management-system
+cp .env.example .env
+docker compose up -d
+```
+
+![Tests](https://img.shields.io/badge/tests-117%20passed-success?style=flat-square)
+![Migrations](https://img.shields.io/badge/Flyway-8%20migrations-blue?style=flat-square)
+![Workspaces](https://img.shields.io/badge/workspaces-3%20roles-orange?style=flat-square)
+![Production audit](https://img.shields.io/badge/npm%20production%20audit-passed-success?style=flat-square)
+
 ## 为什么值得 Clone
 
 - **打开就能看懂**：三条角色流程、真实界面截图、清晰的项目结构和可验证的启动命令。
