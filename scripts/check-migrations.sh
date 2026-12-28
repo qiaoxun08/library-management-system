@@ -24,7 +24,7 @@ for migration in "${migrations[@]}"; do
   ((expected += 1))
 done
 
-if grep -Einq 'DROP[[:space:]]+DATABASE|USE[[:space:]]+library_system|admin123|745820' "$migration_dir"/*.sql; then
+if grep -Einq 'DROP[[:space:]]+DATABASE|USE[[:space:]]+library_system|password[[:space:]]*[:=][[:space:]]*[^$[:space:]]' "$migration_dir"/*.sql; then
   echo "Destructive SQL or credential-shaped defaults found in migrations." >&2
   exit 1
 fi
