@@ -1,142 +1,110 @@
-# University Library Management System — Spring Boot + Vue
+# University Library Management System
 
-[![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Java 17](https://img.shields.io/badge/Java-17-orange?logo=openjdk)](https://openjdk.org/)
-[![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vue.js&logoColor=white)](https://vuejs.org/)
-[![GitHub stars](https://img.shields.io/github/stars/qiaoxun08/library-management-system?style=for-the-badge&logo=github&label=Star)](https://github.com/qiaoxun08/library-management-system/stargazers)
+**Follow the last copy of a book from the catalog to the checkout desk and back.** Three workspaces share the same inventory, loans and reservation records. Built with Spring Boot 3.5, Vue 3, MySQL and Redis.
 
-> **A full-stack university library system for borrowing, seats, reviews, RBAC, audit, and operations.**
+[**Run the demo**](#run-the-demo) · [Role tour](#role-tour) · [Explore the code](#explore-the-code) · [简体中文](README.md)
 
-![University Library Management System hero](assets/hero-device-showcase.jpg)
+[![CI](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/qiaoxun08/library-management-system/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[Quick start](#2-minute-quick-start) · [Interfaces](#core-interface-tour) · [Architecture](#architecture) · [中文](README.md)
+[![Admin dashboard and mobile reader view with synthetic records](assets/hero-device-showcase.jpg)](#role-tour)
 
-## Core experience
+## Run the demo
 
-<p align="center">
-  <img src="assets/demo-reader.gif" alt="Reader workflow demo" width="49%">
-  <img src="assets/demo-admin.gif" alt="Administrator workflow demo" width="49%">
-</p>
-
-The demos are recorded from the locally running Vue 3 interface with synthetic data.
-
-## Why this is not ordinary CRUD
-
-| Typical course project | This project |
-|---|---|
-| Independent screens | Reader, librarian, and administrator collaborate on one business flow |
-| Scattered status checks | State transitions, inventory, reservations, and check-ins have explicit rules |
-| `ROLE_ADMIN` as the permission model | Resource, action, scope, ownership, and audit concerns are separated |
-| Starts locally | Docker, Flyway, health checks, recovery, tests, and CI are all present |
-| Fake screenshots | Real UI captures, responsive views, and repeatable local demo initialization |
-
-### Engineering depth
-
-- Flyway V1-V8 with integrity constraints and active-record guards.
-- Conditional state updates and `409` conflict responses for concurrent mutations.
-- Role permissions plus request ID, outcome, target ID, and error audit records.
-- Backup, pre-restore snapshots, readiness checks, performance smoke, and validation scripts.
-- Responsive Vue workspaces with Light/Dark, 320px mobile support, focus visibility, and reduced motion.
-
-## Core interface tour
-
-### Reader
-
-![Reader workspace](assets/screenshots/reader-dashboard.jpg)
-
-Search, borrow, renew, return, reserve seats, check in, review, and follow up on due dates.
-
-### Librarian
-
-![Librarian workspace](assets/screenshots/librarian-dashboard.jpg)
-
-Borrow/return queue, approvals, overdue follow-up, fines, exceptions, and audit in one workspace.
-
-### Administrator
-
-![Administrator workspace](assets/screenshots/admin-dashboard.jpg)
-
-Trends, seat utilization, risk, inventory, accounts, rules, blacklist, logs, and exports.
-
-<details>
-<summary>Mobile and entry screens</summary>
-
-<p align="center">
-  <img src="assets/screenshots/reader-mobile.jpg" alt="Reader mobile workspace" width="32%">
-</p>
-
-[Administrator login](assets/screenshots/admin-login.jpg) · [Reader login](assets/screenshots/reader-login.jpg)
-</details>
-
-## Architecture
-
-```mermaid
-flowchart LR
-    U[Reader / Librarian / Administrator] --> V[Vue 3 + Element Plus]
-    V --> N[Nginx]
-    N --> A[Spring Boot API]
-    A --> D[Domain Rules]
-    D --> M[MyBatis]
-    M --> DB[(MySQL 8)]
-    A --> R[(Redis)]
-    A --> F[Flyway]
-    A --> L[RBAC + Audit]
-    C[Docker Compose] --> V
-    C --> A
-    C --> DB
-    C --> R
-```
-
-## 2-minute quick start
+You need Docker with Compose v2 or newer, Bash, OpenSSL and curl. Start Docker first. The first build downloads images and dependencies. Use a trusted local environment with ports `80`, `8080`, `3306` and `6379` available.
 
 ```bash
 git clone https://github.com/qiaoxun08/library-management-system.git
 cd library-management-system
 ./scripts/setup-demo-env.sh
-docker compose up -d
+docker compose up -d --build --wait
+./scripts/check-health.sh
 ```
 
-`setup-demo-env.sh` creates only a local `.env`, generates random demo credentials, and prints the three login accounts. No real password is stored in the repository.
+On a fresh checkout, [the setup script](scripts/setup-demo-env.sh) creates a private `.env` and prints the credentials. Save the generated password locally. Run setup once. Readiness should report `UP` for both `database` and `redis`.
+
+| Sign in locally | Account | First stop |
+| --- | --- | --- |
+| [Administrator](http://localhost/login) | `admin` | Choose the administrator role and open book management. |
+| [Librarian](http://localhost/login) | `librarian` | Choose the librarian role and open circulation. |
+| [Reader](http://localhost/student/login) | `20260001` | Look up a title and check your loans. |
+
+**A fresh database starts with demo accounts.** The screenshots use synthetic activity. Create a book to populate your first loan. Sign out between roles or use separate browser profiles.
 
 <details>
-<summary>Production environment</summary>
+<summary>Already have an environment, or a service is still starting?</summary>
 
-Copy `.env.example` and configure `DB_PASSWORD`, `REDIS_PASSWORD`, `JWT_SECRET`, `AES_SECRET_KEY`, and the first administrator values. Keep `DEMO_MODE=false` in production.
+- If `.env` exists, setup stops to protect it. Reuse the matching credentials and volumes. For an existing demo, start with `docker compose up -d --build --wait`.
+- A long pause at `mvn dependency:go-offline -q` happens during dependency resolution, before services start. To see download progress, temporarily remove `-q` from the [backend Dockerfile](library-system/Dockerfile) and run `docker compose --progress plain build backend`.
+- Run `docker compose ps` and `docker compose logs --tail=80 backend`. Compare [liveness](http://localhost:8080/api/health) with [readiness](http://localhost:8080/api/ready). Only readiness checks MySQL and Redis.
+- If you change the frontend or API port in [Compose](docker-compose.yml), update the URLs accordingly. For example, use `BASE_URL=http://localhost:8081/api ./scripts/check-health.sh` if the API is mapped to 8081.
+- Use `docker compose stop` to pause and `docker compose start` to resume. Keep `.env` private. For deployment, use [the environment template](.env.example) with fresh credentials and `DEMO_MODE=false`.
+
 </details>
 
-<details>
-<summary>Repository map</summary>
+## Role tour
 
-```text
-library-system/src/main/java/com/library/        # controllers, services, domain rules, mappers
-library-system/src/main/resources/db/migration/  # Flyway migrations
-vue-frontend/src/views/                         # role workspaces
-assets/                                         # real screenshots and demo GIFs
-scripts/                                        # validation, demo, backup, recovery
-docs/                                           # API, RBAC, architecture, security
+| Reader | Administrator |
+| --- | --- |
+| ![Reader navigating the library](assets/demo-reader.gif) | ![Administrator exploring the dashboard](assets/demo-admin.gif) |
+
+### Try a one-copy checkout
+
+1. **Administrator** · Enter an ISBN, title and author in [book management](http://localhost/admin/books). Set total and available copies to `1`.
+2. **Librarian** · Open [circulation](http://localhost/librarian/borrow). Select reader `20260001` and the new title. Confirm checkout.
+3. **Reader** · Visit [my loans](http://localhost/reader/borrowings). Find the due date and note the loan ID. Look up the title to check its availability.
+4. **Librarian** · Return it using the loan ID. Check the catalog again. The available count should be back at `1`.
+
+<details>
+<summary>Open all three workspaces, mobile view and login screens</summary>
+
+**Reader** · Catalog, renewals, seat reservations, check-in, reviews and notifications.
+
+![Reader dashboard](assets/screenshots/reader-dashboard.jpg)
+
+**Librarian** · Checkout, returns, reservation approvals and fines.
+
+![Librarian dashboard](assets/screenshots/librarian-dashboard.jpg)
+
+**Administrator** · Inventory, accounts, seat management, statistics and operation logs.
+
+![Admin dashboard](assets/screenshots/admin-dashboard.jpg)
+
+[Mobile view](assets/screenshots/reader-mobile.jpg) · [Staff login](assets/screenshots/admin-login.jpg) · [Reader login](assets/screenshots/reader-login.jpg)
+
+</details>
+
+## Explore the code
+
+The [Vue router](vue-frontend/src/router/index.js) separates the three workspaces. [Nginx](vue-frontend/nginx.conf) proxies `/api` to Spring Boot. MyBatis persists the records in MySQL, Flyway manages schema changes, and Redis supports locks and caching.
+
+**Who gets the last copy?** A checkout travels from the [circulation desk](vue-frontend/src/views/librarian/BorrowReturnView.vue) through the [controller](library-system/src/main/java/com/library/controller/BorrowingController.java) and its role and action checks. The service locks by book ID. [BookMapper](library-system/src/main/resources/mapper/BookMapper.xml) then applies this conditional update.
+
+```sql
+UPDATE book
+SET available_count = available_count - 1
+WHERE id = #{id} AND available_count > 0
 ```
-</details>
 
-<details>
-<summary>Documentation and validation</summary>
+If zero rows change, the service rechecks inventory and stops the checkout. On return, [a separate update](library-system/src/main/resources/mapper/BorrowingMapper.xml) only closes an active loan.
 
-- [API contract baseline](docs/API_CONTRACT.md)
-- [RBAC matrix](docs/RBAC_MATRIX.md)
-- [Architecture](ARCHITECTURE.md)
-- [Dependency scan](docs/DEPENDENCY_SCAN.md)
-- [Contributing](CONTRIBUTING.md)
-- [Security policy](SECURITY.md)
+| Question | Implementation | Check |
+| --- | --- | --- |
+| What happens if a return is submitted twice? | [Circulation service](library-system/src/main/java/com/library/service/impl/BorrowingServiceImpl.java) | [Borrow, renew and repeat returns](library-system/src/test/java/com/library/integration/BorrowingFlowIntegrationTest.java) |
+| Can two readers reserve the same seat and time? | [Active seat and slot index](library-system/src/main/resources/db/migration/V7__transaction_integrity.sql) | [Reservation scenarios](library-system/src/test/java/com/library/integration/SeatReservationFlowIntegrationTest.java) |
+| Who can approve a request? | [Permission checks](library-system/src/main/java/com/library/aspect/PermissionAspect.java) | [Role matrix](docs/RBAC_MATRIX.md) |
+| How can I trace an operation? | [Audit aspect](library-system/src/main/java/com/library/aspect/OperationLogAspect.java) | [Request IDs and outcomes](library-system/src/main/resources/db/migration/V8__audit_enrichment.sql) |
+
+**Run a focused test** from the repository root with JDK 17 and Maven.
 
 ```bash
-./scripts/validate.sh
+cd library-system
+mvn -Dtest=BorrowingFlowIntegrationTest,SeatReservationFlowIntegrationTest,PermissionAspectTest test
 ```
-</details>
 
-## Data boundaries
+The integration tests use H2. To check the full local development setup, run `./scripts/validate.sh` from the root with Node.js 22, npm and Docker Compose also installed. This includes dependency installation, audit and the frontend build.
 
-The demo UI uses synthetic data. This repository does not include real schools, readers, borrowing records, passwords, database addresses, or unredacted screenshots.
+[API contract](docs/API_CONTRACT.md) · [Backup](scripts/backup-mysql.sh) · [Restore](scripts/restore-mysql.sh) · [Dependency scan](docs/DEPENDENCY_SCAN.md)
 
-## License
+If the checkout example helped you build your own system, consider a star. For a bug report, include the role, action and expected outcome. Remove credentials and reader details first.
 
-[MIT](LICENSE)
+[Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
