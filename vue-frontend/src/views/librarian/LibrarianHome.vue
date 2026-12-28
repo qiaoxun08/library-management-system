@@ -47,6 +47,30 @@
       </div>
     </div>
 
+    <section class="work-queue">
+      <div class="section-header">
+        <h3>待处理工作队列</h3>
+        <el-button text type="primary" @click="loadQueue">刷新</el-button>
+      </div>
+      <div v-if="queueLoading" class="queue-skeleton">正在加载待处理任务...</div>
+      <el-alert v-else-if="queueError" :title="queueError" type="error" show-icon />
+      <div v-else-if="queueItems.length" class="queue-list">
+        <button
+          v-for="item in queueItems"
+          :key="item.key"
+          class="queue-item"
+          type="button"
+          @click="$router.push(item.route)"
+        >
+          <el-tag :type="item.tone" size="small">{{ item.kind }}</el-tag>
+          <span class="queue-title">{{ item.title }}</span>
+          <span class="queue-meta">{{ item.meta }}</span>
+          <el-icon><ArrowRight /></el-icon>
+        </button>
+      </div>
+      <el-empty v-else description="当前没有待处理任务" :image-size="72" />
+    </section>
+
     <div class="quick-actions">
       <h3>{{ $t('librarian.quickActions') }}</h3>
       <div class="action-grid">
@@ -91,6 +115,8 @@
 
 <script>
 import { getDashboardStatistics } from '@/api/statistics'
+import { getReservationsByStatus } from '@/api/reservation'
+import { getBorrowings } from '@/api/borrowing'
 
 export default {
   name: 'LibrarianHome',
@@ -98,7 +124,10 @@ export default {
     return {
       stats: {},
       currentTime: '',
-      timer: null
+      timer: null,
+      queueItems: [],
+      queueLoading: false,
+      queueError: ''
     }
   },
   computed: {
@@ -118,6 +147,7 @@ export default {
   },
   mounted() {
     this.loadStats()
+    this.loadQueue()
     this.updateTime()
     this.timer = setInterval(this.updateTime, 1000)
   },
@@ -131,6 +161,46 @@ export default {
       } catch (error) {
         console.error('加载统计失败:', error)
       }
+    },
+    async loadQueue() {
+      this.queueLoading = true
+      this.queueError = ''
+      try {
+        const [reservations, borrowings] = await Promise.all([
+          getReservationsByStatus(0),
+          getBorrowings()
+        ])
+        const now = new Date()
+        const overdue = (Array.isArray(borrowings) ? borrowings : [])
+          .filter(item => item.status === 1 && item.dueDate && new Date(item.dueDate) < now)
+          .slice(0, 5)
+        const pending = (Array.isArray(reservations) ? reservations : []).slice(0, 5)
+        this.queueItems = [
+          ...pending.map(item => ({
+            key: `reservation-${item.id}`,
+            kind: '预约审批',
+            title: item.bookTitle || item.seatNumber || `预约 #${item.id}`,
+            meta: item.readerName || '待审批',
+            route: '/librarian/reservations',
+            tone: 'warning'
+          })),
+          ...overdue.map(item => ({
+            key: `overdue-${item.id}`,
+            kind: '逾期跟进',
+            title: item.bookTitle || `借阅 #${item.id}`,
+            meta: `应还 ${this.formatDate(item.dueDate)}`,
+            route: '/librarian/fines',
+            tone: 'danger'
+          }))
+        ]
+      } catch (error) {
+        this.queueError = error.message || '工作队列加载失败'
+      } finally {
+        this.queueLoading = false
+      }
+    },
+    formatDate(value) {
+      return value ? new Date(value).toLocaleDateString(this.$i18n.locale === 'en-US' ? 'en-US' : 'zh-CN') : '-'
     },
     updateTime() {
       const now = new Date()
@@ -158,6 +228,28 @@ export default {
   display: grid; grid-template-columns: repeat(4, 1fr);
   gap: 16px; margin-bottom: 24px;  
 }
+
+.work-queue {
+  background: white; border-radius: 10px; padding: 20px 24px;
+  box-shadow: 0 2px 12px rgba(44,62,80,0.04); margin-bottom: 16px;
+}
+
+.section-header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+}
+
+.section-header h3 { margin: 0; font-size: 16px; color: var(--el-text-color-primary); }
+.queue-list { display: grid; gap: 8px; }
+.queue-item {
+  display: grid; grid-template-columns: 84px minmax(0, 1fr) minmax(120px, auto) 20px;
+  align-items: center; gap: 12px; width: 100%; padding: 12px;
+  border: 1px solid var(--el-border-color-lighter); border-radius: 8px;
+  background: var(--el-fill-color-extra-light); text-align: left; cursor: pointer;
+}
+.queue-item:hover { border-color: var(--el-color-primary); }
+.queue-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.queue-meta { color: var(--el-text-color-secondary); font-size: 12px; text-align: right; }
+.queue-skeleton { padding: 18px 0; color: var(--el-text-color-secondary); }
 
 .stat-card {
   background: white; border-radius: 10px; padding: 24px; 

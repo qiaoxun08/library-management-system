@@ -48,6 +48,23 @@
       </div>
     </div>
 
+    <div class="due-section" v-if="dueBorrowings.length > 0">
+      <h3>借阅到期提醒</h3>
+      <div class="due-list">
+        <button
+          v-for="item in dueBorrowings"
+          :key="item.id"
+          class="due-item"
+          type="button"
+          @click="$router.push('/reader/borrowings')"
+        >
+          <el-icon color="#D4A84B"><AlarmClock /></el-icon>
+          <span>{{ item.bookTitle || `借阅 #${item.id}` }}</span>
+          <span class="due-date">{{ formatDate(item.dueDate) }}</span>
+        </button>
+      </div>
+    </div>
+
     <!-- 为你推荐 -->
     <div class="recommend-section" v-if="recommendations.length > 0">
       <h3>{{ $t('reader.home.recommend') }}</h3>
@@ -140,11 +157,11 @@ import { getReservationsByReaderId } from '@/api/reservation'
 import { checkinSeat } from '@/api/seat'
 import { getMyFollowees } from '@/api/follow'
 import { getMyReviews } from '@/api/review'
-import { Place, Document, CircleCheck, InfoFilled, Warning, CircleClose, Search, User, Calendar, ChatDotRound } from '@element-plus/icons-vue'
+import { Place, Document, CircleCheck, InfoFilled, Warning, CircleClose, Search, User, Calendar, ChatDotRound, AlarmClock } from '@element-plus/icons-vue'
 
 export default {
   name: 'ReaderHome',
-  components: { Place, Document, CircleCheck, InfoFilled, Warning, CircleClose, Search, User, Calendar, ChatDotRound },
+  components: { Place, Document, CircleCheck, InfoFilled, Warning, CircleClose, Search, User, Calendar, ChatDotRound, AlarmClock },
   data() {
     return {
       profile: {},
@@ -152,6 +169,7 @@ export default {
       loading: false,
       recommendations: [],
       activeReservations: [],
+      dueBorrowings: [],
       followActivity: []
     }
   },
@@ -187,6 +205,12 @@ export default {
         this.fineAmount = borrowings
           .filter(b => b.fineAmount > 0)
           .reduce((sum, b) => sum + (b.fineAmount || 0), 0)
+        const now = new Date()
+        const dueLimit = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+        this.dueBorrowings = borrowings
+          .filter(b => b.status === 1 && b.dueDate && new Date(b.dueDate) <= dueLimit)
+          .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate))
+          .slice(0, 5)
       } catch (error) {
         console.error('加载个人信息失败:', error)
       } finally {
@@ -258,6 +282,9 @@ export default {
       if (!time) return '-'
       return new Date(time).toLocaleString(this.$i18n.locale === 'en-US' ? 'en-US' : 'zh-CN')
     },
+    formatDate(time) {
+      return time ? new Date(time).toLocaleDateString(this.$i18n.locale === 'en-US' ? 'en-US' : 'zh-CN') : '-'
+    },
     formatTimeAgo(time) {
       if (!time) return ''
       const diff = Date.now() - new Date(time).getTime()
@@ -315,6 +342,21 @@ export default {
   box-shadow: 0 2px 12px rgba(44,62,80,0.04); margin-bottom: 16px; 
   border: 1px solid var(--el-border-color-lighter);
 }
+
+.due-section {
+  background: white; border-radius: 12px; padding: 20px 24px;
+  box-shadow: 0 2px 12px rgba(44,62,80,0.04); margin-bottom: 16px;
+  border: 1px solid var(--el-border-color-lighter);
+}
+.due-section h3 { margin: 0 0 12px; font-size: 16px; }
+.due-list { display: grid; gap: 8px; }
+.due-item {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center;
+  gap: 10px; width: 100%; padding: 10px 12px; border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px; background: var(--el-fill-color-extra-light); text-align: left; cursor: pointer;
+}
+.due-item:hover { border-color: var(--el-color-warning); }
+.due-date { color: var(--el-color-warning); font-size: 12px; white-space: nowrap; }
 
 .quick-actions h3, .tips-section h3 {
   margin: 0 0 16px 0; color: var(--el-text-color-primary); font-size: 16px;

@@ -37,6 +37,17 @@
     margin-left: 0 !important;
   }
 
+  .queue-item,
+  .due-item {
+    grid-template-columns: 24px minmax(0, 1fr) 20px;
+  }
+
+  .queue-meta,
+  .due-date {
+    grid-column: 2 / 3;
+    text-align: left;
+  }
+
   /* 卡片列表代替表格 */
   .mobile-card-list .el-table {
     display: none;

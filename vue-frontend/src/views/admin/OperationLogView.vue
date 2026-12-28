@@ -25,10 +25,10 @@
     </div>
 
     <el-card class="table-card">
-      <el-table :data="logs" stripe border style="width: 100%">
-        <el-table-column prop="createdAt" :label="$t('common.field.time')" width="180">
+      <el-table v-if="logs.length" :data="logs" stripe border style="width: 100%">
+        <el-table-column prop="createTime" :label="$t('common.field.time')" width="180">
           <template #default="{ row }">
-            {{ formatTime(row.createdAt) }}
+            {{ formatTime(row.createTime) }}
           </template>
         </el-table-column>
         <el-table-column prop="username" :label="$t('common.field.username')" width="120" />
@@ -41,7 +41,19 @@
         <el-table-column prop="action" :label="$t('common.field.action')" width="120" />
         <el-table-column prop="detail" :label="$t('admin.logs.detail')" min-width="200" show-overflow-tooltip />
         <el-table-column prop="ip" label="IP" width="140" />
+        <el-table-column prop="requestId" label="请求ID" width="220" show-overflow-tooltip />
+        <el-table-column prop="result" label="结果" width="100">
+          <template #default="{ row }">
+            <el-tag :type="row.result === 'SUCCESS' ? 'success' : 'danger'">{{ row.result }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="targetId" label="对象ID" width="120" />
+        <el-table-column prop="errorMessage" label="错误信息" min-width="180" show-overflow-tooltip />
       </el-table>
+
+      <el-empty v-else-if="!loading" :description="loadError || '暂无操作日志'">
+        <el-button type="primary" @click="loadLogs">重试</el-button>
+      </el-empty>
 
       <div class="pagination-wrapper">
         <el-pagination
@@ -70,7 +82,8 @@ export default {
       currentPage: 1,
       pageSize: 20,
       total: 0,
-      dateRange: null
+      dateRange: null,
+      loadError: ''
     }
   },
   mounted() {
@@ -79,6 +92,7 @@ export default {
   methods: {
     async loadLogs() {
       this.loading = true
+      this.loadError = ''
       try {
         const params = {
           page: this.currentPage,
@@ -93,6 +107,7 @@ export default {
         this.total = response.total || 0
       } catch (error) {
         console.error('加载日志失败:', error)
+        this.loadError = error.message || '加载日志失败'
         this.$message.error(this.$t('admin.logs.loadFailed') + error.message)
       } finally {
         this.loading = false
