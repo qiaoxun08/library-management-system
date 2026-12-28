@@ -38,6 +38,22 @@ docker compose up -d
 - Synthetic demo data only; no real school, reader, borrowing, or private configuration data.
 - Clean boundaries for continued full-stack development.
 
+## Who it is for
+
+| Use case | Why it fits |
+|---|---|
+| Coursework / capstone projects | Complete frontend, backend, database, permissions, tests, and deployment |
+| University library prototypes | Borrowing, seats, reservations, fines, notices, and audit workflows |
+| Full-stack learning | Read the implementation through three concrete role flows |
+| Extending a real product | Add mobile, open APIs, recommendations, smart seats, or analytics |
+
+## Understand it in 3 minutes
+
+1. Review the real interface previews above.
+2. Run `docker compose up -d` and verify the local startup path.
+3. Read the [API contract baseline](docs/API_CONTRACT.md).
+4. Explore `library-system/src/main/java/com/library/domain` for state rules and constraints.
+
 ## Real UI previews
 
 These screenshots come from the locally running Vue 3 interface and show the real component system, navigation, and responsive layout. The data is synthetic demo data.
