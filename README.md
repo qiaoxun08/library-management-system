@@ -102,6 +102,7 @@ docker compose up -d
 
 ```bash
 ./scripts/check-health.sh
+RUNS=20 ./scripts/perf-smoke.sh
 ./scripts/backup-mysql.sh
 
 # 恢复会替换当前数据库；执行前自动生成 pre-restore 快照
