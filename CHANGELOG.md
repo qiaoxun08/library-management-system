@@ -15,6 +15,9 @@
 - Standardized page responses and controller error status mapping.
 - Added reader due reminders, librarian work queues, admin risk overview, dark mode, focus visibility, and reduced-motion support.
 - Upgraded frontend production dependencies, enabled production dependency auditing, and added repository secret/dependency review jobs.
+- Ran a full OWASP Maven dependency scan and removed the resolved high-risk
+  dependency findings; the remaining Spring Framework/Security findings are
+  documented as a Spring Boot 4 migration task.
 
 ## v7.4 — Open-source quality pass
 
