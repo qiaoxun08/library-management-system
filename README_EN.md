@@ -2,7 +2,7 @@
 
 [**Run the demo**](#run-the-demo) · [Role tour](#role-tour) · [Explore the code](#explore-the-code) · [简体中文](README.md)
 
-**Two readers want the last copy. Who gets it?** Follow one book across three Vue workspaces, then trace the stock update, permissions and audit trail through Spring Boot and MySQL.
+Readers can search the catalog, renew loans and reserve seats. Librarians handle circulation and reservations. Administrators manage books, accounts and seating.
 
 ![Checking out the last copy, viewing the due date and returning the loan](assets/circulation.gif)
 
@@ -77,7 +77,7 @@ Sign out between roles or use separate browser profiles.
 
 The [Vue router](vue-frontend/src/router/index.js) separates the three workspaces. [Nginx](vue-frontend/nginx.conf) proxies `/api` to Spring Boot. MyBatis persists the records in MySQL, Flyway manages schema changes, and Redis supports locks and caching.
 
-**Who gets the last copy?** A checkout travels from the [circulation desk](vue-frontend/src/views/librarian/BorrowReturnView.vue) through the [controller](library-system/src/main/java/com/library/controller/BorrowingController.java) and its role and action checks. The service locks by book ID. [BookMapper](library-system/src/main/resources/mapper/BookMapper.xml) then applies this conditional update.
+The [circulation desk](vue-frontend/src/views/librarian/BorrowReturnView.vue) sends checkout requests to the [controller](library-system/src/main/java/com/library/controller/BorrowingController.java), which checks permissions. The service locks by book ID. [BookMapper](library-system/src/main/resources/mapper/BookMapper.xml) then applies this conditional update.
 
 ```sql
 UPDATE book
@@ -85,14 +85,14 @@ SET available_count = available_count - 1
 WHERE id = #{id} AND available_count > 0
 ```
 
-If zero rows change, the service rechecks inventory and stops the checkout. On return, [a separate update](library-system/src/main/resources/mapper/BorrowingMapper.xml) only closes an active loan.
+If zero rows change, the service rechecks inventory and stops the checkout. On return, [a separate update](library-system/src/main/resources/mapper/BorrowingMapper.xml) only closes an active loan. Repeating the request returns the original loan without increasing stock again.
 
-| Question | Implementation | Check |
+| Feature | Implementation | Tests and schema |
 | --- | --- | --- |
-| What happens if a return is submitted twice? | [Circulation service](library-system/src/main/java/com/library/service/impl/BorrowingServiceImpl.java) | [Borrow, renew and repeat returns](library-system/src/test/java/com/library/integration/BorrowingFlowIntegrationTest.java) |
-| Can two readers reserve the same seat and time? | [Active seat and slot index](library-system/src/main/resources/db/migration/V7__transaction_integrity.sql) | [Reservation scenarios](library-system/src/test/java/com/library/integration/SeatReservationFlowIntegrationTest.java) |
-| Who can approve a request? | [Permission checks](library-system/src/main/java/com/library/aspect/PermissionAspect.java) | [Role matrix](docs/RBAC_MATRIX.md) |
-| How can I trace an operation? | [Audit aspect](library-system/src/main/java/com/library/aspect/OperationLogAspect.java) | [Request IDs and outcomes](library-system/src/main/resources/db/migration/V8__audit_enrichment.sql) |
+| Duplicate returns | [Circulation service](library-system/src/main/java/com/library/service/impl/BorrowingServiceImpl.java) | [Borrow, renew and repeat returns](library-system/src/test/java/com/library/integration/BorrowingFlowIntegrationTest.java) |
+| Seat conflicts | [Active seat and slot index](library-system/src/main/resources/db/migration/V7__transaction_integrity.sql) | [Reservation scenarios](library-system/src/test/java/com/library/integration/SeatReservationFlowIntegrationTest.java) |
+| Reservation approvals | [Permission checks](library-system/src/main/java/com/library/aspect/PermissionAspect.java) | [Role matrix](docs/RBAC_MATRIX.md) |
+| Audit logs | [Audit aspect](library-system/src/main/java/com/library/aspect/OperationLogAspect.java) | [Request IDs and outcomes](library-system/src/main/resources/db/migration/V8__audit_enrichment.sql) |
 
 **Run a focused test** from the repository root with JDK 17 and Maven.
 
@@ -105,7 +105,7 @@ The integration tests use H2. To check the full local development setup, run `./
 
 [API contract](docs/API_CONTRACT.md) · [Backup](scripts/backup-mysql.sh) · [Restore](scripts/restore-mysql.sh) · [Dependency scan](docs/DEPENDENCY_SCAN.md)
 
-If the checkout example helped you build your own system, consider a star. For a bug report, include the role, action and expected outcome. Remove credentials and reader details first.
+For a bug report, include the role, action and expected outcome. Remove credentials and reader details first.
 
 [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
 
