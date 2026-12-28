@@ -1,7 +1,10 @@
 package com.library.bootstrap;
 
 import com.library.entity.Admin;
+import com.library.entity.SysRole;
 import com.library.mapper.AdminMapper;
+import com.library.mapper.SysRoleMapper;
+import com.library.mapper.SysUserRoleMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,6 +14,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -28,6 +33,12 @@ class AdminBootstrapRunnerTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private SysRoleMapper sysRoleMapper;
+
+    @Mock
+    private SysUserRoleMapper sysUserRoleMapper;
+
     @InjectMocks
     private AdminBootstrapRunner runner;
 
@@ -38,6 +49,16 @@ class AdminBootstrapRunnerTest {
         ReflectionTestUtils.setField(runner, "password", "long-bootstrap-password");
         when(adminMapper.findByUsername("admin")).thenReturn(null);
         when(passwordEncoder.encode("long-bootstrap-password")).thenReturn("encoded");
+        org.mockito.Mockito.doAnswer(invocation -> {
+            Admin admin = invocation.getArgument(0);
+            admin.setId(1);
+            return 1;
+        }).when(adminMapper).insert(org.mockito.ArgumentMatchers.any(Admin.class));
+        SysRole role = new SysRole();
+        role.setId(7);
+        role.setRoleKey("SUPER_ADMIN");
+        when(sysRoleMapper.findByRoleKey("SUPER_ADMIN")).thenReturn(role);
+        when(sysUserRoleMapper.findByUser("ADMIN", 1)).thenReturn(Collections.emptyList());
 
         runner.run(null);
 
@@ -45,6 +66,10 @@ class AdminBootstrapRunnerTest {
         verify(adminMapper).insert(captor.capture());
         assertEquals("admin", captor.getValue().getUsername());
         assertEquals("encoded", captor.getValue().getPassword());
+        verify(sysUserRoleMapper).insert(org.mockito.ArgumentMatchers.argThat(userRole ->
+                "ADMIN".equals(userRole.getUserType())
+                        && Integer.valueOf(1).equals(userRole.getUserId())
+                        && Integer.valueOf(7).equals(userRole.getRoleId())));
     }
 
     @Test

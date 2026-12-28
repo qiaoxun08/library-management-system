@@ -1,7 +1,11 @@
 package com.library.bootstrap;
 
 import com.library.entity.Admin;
+import com.library.entity.SysRole;
+import com.library.entity.SysUserRole;
 import com.library.mapper.AdminMapper;
+import com.library.mapper.SysRoleMapper;
+import com.library.mapper.SysUserRoleMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,6 +23,8 @@ public class AdminBootstrapRunner implements ApplicationRunner {
 
     private final AdminMapper adminMapper;
     private final PasswordEncoder passwordEncoder;
+    private final SysRoleMapper sysRoleMapper;
+    private final SysUserRoleMapper sysUserRoleMapper;
 
     @Value("${bootstrap.admin.username:}")
     private String username;
@@ -26,9 +32,14 @@ public class AdminBootstrapRunner implements ApplicationRunner {
     @Value("${bootstrap.admin.password:}")
     private String password;
 
-    public AdminBootstrapRunner(AdminMapper adminMapper, PasswordEncoder passwordEncoder) {
+    public AdminBootstrapRunner(AdminMapper adminMapper,
+                                PasswordEncoder passwordEncoder,
+                                SysRoleMapper sysRoleMapper,
+                                SysUserRoleMapper sysUserRoleMapper) {
         this.adminMapper = adminMapper;
         this.passwordEncoder = passwordEncoder;
+        this.sysRoleMapper = sysRoleMapper;
+        this.sysUserRoleMapper = sysUserRoleMapper;
     }
 
     @Override
@@ -39,7 +50,9 @@ public class AdminBootstrapRunner implements ApplicationRunner {
         if (password.length() < MIN_PASSWORD_LENGTH) {
             throw new IllegalStateException("BOOTSTRAP_ADMIN_PASSWORD must contain at least 12 characters");
         }
-        if (adminMapper.findByUsername(username) != null) {
+        Admin existing = adminMapper.findByUsername(username);
+        if (existing != null) {
+            ensureSuperAdminRole(existing.getId());
             return;
         }
 
@@ -48,6 +61,23 @@ public class AdminBootstrapRunner implements ApplicationRunner {
         admin.setPassword(passwordEncoder.encode(password));
         admin.setRealName("系统管理员");
         adminMapper.insert(admin);
+        ensureSuperAdminRole(admin.getId());
         log.info("Bootstrap administrator created: username={}", username);
+    }
+
+    private void ensureSuperAdminRole(Integer adminId) {
+        SysRole role = sysRoleMapper.findByRoleKey("SUPER_ADMIN");
+        if (role == null || role.getId() == null) {
+            throw new IllegalStateException("SUPER_ADMIN role is missing after database migration");
+        }
+        boolean assigned = sysUserRoleMapper.findByUser("ADMIN", adminId).stream()
+                .anyMatch(userRole -> role.getId().equals(userRole.getRoleId()));
+        if (!assigned) {
+            SysUserRole userRole = new SysUserRole();
+            userRole.setUserType("ADMIN");
+            userRole.setUserId(adminId);
+            userRole.setRoleId(role.getId());
+            sysUserRoleMapper.insert(userRole);
+        }
     }
 }

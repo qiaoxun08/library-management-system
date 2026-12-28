@@ -67,10 +67,9 @@ public class RbacJwtAuthenticationFilter extends OncePerRequestFilter {
                         authorities = new ArrayList<>();
                         if (role != null) {
                             authorities.add(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
-                            // admin 自动获得 ROLE_ADMIN（兼容 SUPER_ADMIN）
+                            // 兼容旧 token，但不额外提升为 SUPER_ADMIN
                             if ("admin".equalsIgnoreCase(role)) {
                                 authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
-                                authorities.add(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN"));
                             }
                         }
                         log.info("旧版 Token 兼容: user={}, role={}, 请重新登录获取完整 RBAC 权限", username, role);
@@ -133,31 +132,10 @@ public class RbacJwtAuthenticationFilter extends OncePerRequestFilter {
                 authorities.add(new SimpleGrantedAuthority(perm.getPermKey()));
             }
         } catch (Exception e) {
-            log.warn("RBAC 表查询失败，将使用默认角色: {}", e.getMessage());
-        }
-
-        // 3. Fallback：如果 RBAC 表无数据，根据 userType 添加默认角色
-        if (authorities.isEmpty()) {
-            String defaultRole = mapDefaultRole(userType);
-            if (defaultRole != null) {
-                authorities.add(new SimpleGrantedAuthority(defaultRole));
-                log.info("RBAC fallback: user={}, type={}, assigned default role={}", userId, userType, defaultRole);
-            }
+            // 权限数据不可用时必须失败关闭，不能按 token 声明降级授权。
+            throw new IllegalStateException("Unable to load RBAC authorities", e);
         }
 
         return authorities;
-    }
-
-    /**
-     * userType → 默认 ROLE 映射（RBAC 表无数据时的 fallback）
-     */
-    private String mapDefaultRole(String userType) {
-        if (userType == null) return null;
-        return switch (userType.toUpperCase()) {
-            case "ADMIN" -> "ROLE_ADMIN";
-            case "LIBRARIAN" -> "ROLE_LIBRARIAN";
-            case "READER" -> "ROLE_READER";
-            default -> null;
-        };
     }
 }

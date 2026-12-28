@@ -9,7 +9,7 @@
         SELECT * FROM admin
     </select>
 
-    <insert id="insert" parameterType="com.library.entity.Admin">
+    <insert id="insert" parameterType="com.library.entity.Admin" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO admin (username, password, real_name, phone, email)
         VALUES (#{username}, #{password}, #{realName}, #{phone}, #{email})
     </insert>
