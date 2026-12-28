@@ -40,7 +40,7 @@
                   <template #default="{ item }">
                     <span style="font-weight: 600;">{{ item.title }}</span>
                     <span style="margin-left: 8px;  color: #7A8599;">ISBN: {{ item.isbn }}</span>
-                    <span style="float: right; color: #6B8F71; font-size: 12px;">{{ $t('librarian.availableCount', { count: item.availableCount }) }}</span>
+                    <span style="float: right; color: #6B8F71; font-size: 12px;">{{ $t('admin.books.availableCount', { count: item.availableCount }) }}</span>
                   </template>
                 </el-autocomplete>
               </el-form-item>
