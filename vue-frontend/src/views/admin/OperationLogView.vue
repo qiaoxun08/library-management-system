@@ -25,7 +25,7 @@
     </div>
 
     <el-card class="table-card">
-      <el-table v-if="logs.length" :data="logs" stripe border style="width: 100%">
+      <el-table v-if="logs.length" :data="logs" stripe border style="width: 100%" aria-label="操作日志">
         <el-table-column prop="createTime" :label="$t('common.field.time')" width="180">
           <template #default="{ row }">
             {{ formatTime(row.createTime) }}
@@ -51,7 +51,7 @@
         <el-table-column prop="errorMessage" label="错误信息" min-width="180" show-overflow-tooltip />
       </el-table>
 
-      <el-empty v-else-if="!loading" :description="loadError || '暂无操作日志'">
+      <el-empty v-else-if="!loading" :description="loadError || '暂无操作日志'" role="status" aria-live="polite">
         <el-button type="primary" @click="loadLogs">重试</el-button>
       </el-empty>
 

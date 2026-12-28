@@ -1,5 +1,6 @@
 package com.library.controller;
 
+import com.library.annotation.OperLog;
 import com.library.annotation.RequirePermission;
 import com.library.dto.Result;
 import com.library.entity.Admin;
@@ -61,6 +62,7 @@ public class AdminController {
     }
 
     @PostMapping("/readers")
+    @OperLog(module = "读者管理", action = "新增读者")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("user:create")
     @Operation(summary = "新增读者", description = "管理员添加新读者")
@@ -74,6 +76,7 @@ public class AdminController {
     }
 
     @PutMapping("/readers/{id}")
+    @OperLog(module = "读者管理", action = "修改读者")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("reader:update")
     @Operation(summary = "修改读者信息")
@@ -90,6 +93,7 @@ public class AdminController {
     }
 
     @DeleteMapping("/readers/{id}")
+    @OperLog(module = "读者管理", action = "删除读者")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("user:delete")
     @Operation(summary = "删除读者")
@@ -132,6 +136,7 @@ public class AdminController {
     }
 
     @PostMapping("/seats")
+    @OperLog(module = "座位管理", action = "新增座位")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("seat:manage")
     @Operation(summary = "新增座位")
@@ -145,6 +150,7 @@ public class AdminController {
     }
 
     @PutMapping("/seats/{id}")
+    @OperLog(module = "座位管理", action = "修改座位")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("seat:manage")
     @Operation(summary = "修改座位信息")
@@ -161,6 +167,7 @@ public class AdminController {
     }
 
     @DeleteMapping("/seats/{id}")
+    @OperLog(module = "座位管理", action = "删除座位")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("seat:manage")
     @Operation(summary = "删除座位")
@@ -175,6 +182,7 @@ public class AdminController {
     }
 
     @PutMapping("/seats/{id}/status/{status}")
+    @OperLog(module = "座位管理", action = "修改座位状态")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("seat:manage")
     @Operation(summary = "更新座位状态")
@@ -205,6 +213,7 @@ public class AdminController {
     }
 
     @PostMapping("/accounts/admins")
+    @OperLog(module = "账号管理", action = "新增管理员")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("user:create")
     @Operation(summary = "新增管理员账号")
@@ -217,6 +226,7 @@ public class AdminController {
     }
 
     @PutMapping("/accounts/admins/{id}")
+    @OperLog(module = "账号管理", action = "修改管理员")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("user:update")
     @Operation(summary = "修改管理员账号")
@@ -232,6 +242,7 @@ public class AdminController {
     }
 
     @DeleteMapping("/accounts/admins/{id}")
+    @OperLog(module = "账号管理", action = "删除管理员")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("user:delete")
     @Operation(summary = "删除管理员账号")
@@ -259,6 +270,7 @@ public class AdminController {
     }
 
     @PostMapping("/accounts/librarians")
+    @OperLog(module = "账号管理", action = "新增馆员")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("user:create")
     @Operation(summary = "新增馆员账号")
@@ -271,6 +283,7 @@ public class AdminController {
     }
 
     @PutMapping("/accounts/librarians/{id}")
+    @OperLog(module = "账号管理", action = "修改馆员")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("user:update")
     @Operation(summary = "修改馆员账号")
@@ -286,6 +299,7 @@ public class AdminController {
     }
 
     @DeleteMapping("/accounts/librarians/{id}")
+    @OperLog(module = "账号管理", action = "删除馆员")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("user:delete")
     @Operation(summary = "删除馆员账号")

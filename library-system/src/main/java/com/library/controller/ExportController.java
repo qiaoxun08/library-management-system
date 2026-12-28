@@ -86,6 +86,7 @@ public class ExportController {
      * 导出我的借阅记录（读者端）
      */
     @GetMapping("/my-borrowings")
+    @OperLog(module = "数据导出", action = "导出我的借阅记录")
     @PreAuthorize("hasRole('READER') or hasRole('ADMIN') or hasRole('SUPER_ADMIN')")
     @Operation(summary = "导出我的借阅记录", description = "读者导出自己的借阅记录为Excel/CSV文件")
     public void exportMyBorrowings(

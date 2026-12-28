@@ -38,6 +38,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    @OperLog(module = "认证管理", action = "注册读者")
     @Operation(summary = "读者注册", description = "新读者注册账号")
     public Result<Reader> register(@Valid @RequestBody Reader reader) {
         Reader newReader = authService.register(reader);

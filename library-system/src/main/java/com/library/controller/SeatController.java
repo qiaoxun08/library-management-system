@@ -3,6 +3,7 @@ package com.library.controller;
 import com.library.dto.Result;
 import com.library.entity.Seat;
 import com.library.service.SeatService;
+import com.library.annotation.OperLog;
 import com.library.annotation.RequirePermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -87,6 +88,7 @@ public class SeatController {
     }
 
     @PostMapping
+    @OperLog(module = "座位管理", action = "新增座位")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @RequirePermission("seat:manage")
     @Operation(summary = "新增座位")
@@ -100,6 +102,7 @@ public class SeatController {
     }
 
     @PutMapping("/{id}")
+    @OperLog(module = "座位管理", action = "修改座位")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @RequirePermission("seat:manage")
     @Operation(summary = "更新座位信息")
@@ -116,6 +119,7 @@ public class SeatController {
     }
 
     @DeleteMapping("/{id}")
+    @OperLog(module = "座位管理", action = "删除座位")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("seat:manage")
     @Operation(summary = "删除座位")
@@ -130,6 +134,7 @@ public class SeatController {
     }
 
     @PutMapping("/{id}/status/{status}")
+    @OperLog(module = "座位管理", action = "修改座位状态")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @RequirePermission("seat:manage")
     @Operation(summary = "更新座位状态")

@@ -1,5 +1,6 @@
 package com.library.controller;
 
+import com.library.annotation.OperLog;
 import com.library.annotation.RequirePermission;
 import com.library.dto.Result;
 import com.library.entity.Book;
@@ -91,6 +92,7 @@ public class BookController {
     }
 
     @PostMapping
+    @OperLog(module = "图书管理", action = "新增图书")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @RequirePermission("book:create")
     @Operation(summary = "新增图书")
@@ -104,6 +106,7 @@ public class BookController {
     }
 
     @PutMapping("/{id}")
+    @OperLog(module = "图书管理", action = "修改图书")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @RequirePermission("book:update")
     @Operation(summary = "更新图书信息")
@@ -120,6 +123,7 @@ public class BookController {
     }
 
     @DeleteMapping("/{id}")
+    @OperLog(module = "图书管理", action = "删除图书")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("book:delete")
     @Operation(summary = "删除图书")
@@ -154,6 +158,7 @@ public class BookController {
      * 导出图书列表
      */
     @GetMapping("/export")
+    @OperLog(module = "图书管理", action = "导出图书")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @RequirePermission("book:export")
     @Operation(summary = "导出图书列表", description = "导出所有图书数据")
@@ -170,6 +175,7 @@ public class BookController {
      * 导入图书
      */
     @PostMapping("/import")
+    @OperLog(module = "图书管理", action = "导入图书")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("book:import")
     @Operation(summary = "批量导入图书", description = "批量导入图书数据")
@@ -186,6 +192,7 @@ public class BookController {
      * 批量更新图书状态
      */
     @PostMapping("/batch-status")
+    @OperLog(module = "图书管理", action = "批量修改图书状态")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("book:update")
     @Operation(summary = "批量更新图书状态", description = "批量上架/下架图书")
@@ -207,6 +214,7 @@ public class BookController {
      * 批量删除图书
      */
     @DeleteMapping("/batch")
+    @OperLog(module = "图书管理", action = "批量删除图书")
     @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission("book:delete")
     @Operation(summary = "批量删除图书", description = "批量删除图书")

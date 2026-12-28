@@ -138,6 +138,7 @@ public class ReservationController {
     }
 
     @PutMapping("/{id}")
+    @OperLog(module = "预约管理", action = "修改预约")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN')")
     @Operation(summary = "更新预约信息")
     public Result<Reservation> updateReservation(

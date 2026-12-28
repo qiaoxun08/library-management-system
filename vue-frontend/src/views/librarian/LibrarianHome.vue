@@ -52,7 +52,7 @@
         <h3>待处理工作队列</h3>
         <el-button text type="primary" @click="loadQueue">刷新</el-button>
       </div>
-      <div v-if="queueLoading" class="queue-skeleton">正在加载待处理任务...</div>
+      <div v-if="queueLoading" class="queue-skeleton" role="status" aria-live="polite">正在加载待处理任务...</div>
       <el-alert v-else-if="queueError" :title="queueError" type="error" show-icon />
       <div v-else-if="queueItems.length" class="queue-list">
         <button
@@ -60,6 +60,7 @@
           :key="item.key"
           class="queue-item"
           type="button"
+          :aria-label="`${item.kind}：${item.title}`"
           @click="$router.push(item.route)"
         >
           <el-tag :type="item.tone" size="small">{{ item.kind }}</el-tag>

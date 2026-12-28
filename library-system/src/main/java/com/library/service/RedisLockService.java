@@ -151,8 +151,13 @@ public class RedisLockService {
         // 检查是否已有锁且未过期
         String existingValue = localLocks.get(lockKey);
         Long existingExpiry = localLockExpiry.get(lockKey);
-        if (existingValue != null && existingExpiry != null && System.currentTimeMillis() < existingExpiry) {
-            return null; // 锁被持有且未过期
+        if (existingValue != null && existingExpiry != null) {
+            if (System.currentTimeMillis() < existingExpiry) {
+                return null; // 锁被持有且未过期
+            }
+            // 只清理已经过期且仍由旧 value 持有的记录，避免误删新持有者的锁。
+            localLocks.remove(lockKey, existingValue);
+            localLockExpiry.remove(lockKey, existingExpiry);
         }
 
         // 尝试获取锁
@@ -166,11 +171,11 @@ public class RedisLockService {
 
     private boolean unlockLocalLock(String lockKey, String lockValue) {
         // 校验持有者：锁可能已过期被其他线程获取，不能删别人的锁
-        if (localLocks.get(lockKey) != null && localLocks.get(lockKey).equals(lockValue)) {
-            localLocks.remove(lockKey);
+        boolean removed = localLocks.remove(lockKey, lockValue);
+        if (removed) {
             localLockExpiry.remove(lockKey);
         }
-        return true;
+        return removed;
     }
 
     // ==================== 函数式接口 ====================
