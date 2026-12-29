@@ -1,6 +1,6 @@
 [![高校图书馆管理系统 · Spring Boot + Vue 3](assets/cover.png)](#本地启动)
 
-[本地启动](#本地启动) · [借书和还书](#借书和还书) · [库存与权限](#库存与权限) · [English](README_EN.md)
+[寻桥官网](https://xunqiao.xyz/projects#library-management-system) · [本地启动](#本地启动) · [借书和还书](#借书和还书) · [库存与权限](#库存与权限) · [English](README_EN.md)
 
 **馆里只剩 1 册。两个人先后借它，再把同一笔归还提交两次，库存是多少？** 用 Spring Boot、Vue 3 和 MyBatis 跑一遍借还流程，观察可借册数从 `1 → 0 → 1`。另有座位预约、角色权限和操作审计。
 

@@ -1,6 +1,6 @@
 [![University Library Management System](assets/cover-en.png)](#role-tour)
 
-[**Run the demo**](#run-the-demo) · [Role tour](#role-tour) · [Explore the code](#explore-the-code) · [简体中文](README.md)
+[Xunqiao Showcase](https://xunqiao.xyz/projects#library-management-system) · [**Run the demo**](#run-the-demo) · [Role tour](#role-tour) · [Explore the code](#explore-the-code) · [简体中文](README.md)
 
 **Two readers want the last copy. What happens if the librarian submits the return twice?** Follow one loan through Spring Boot, Vue 3 and MyBatis. Watch available copies go from `1 → 0 → 1`, then explore seat reservations, role checks and audit logs.
 
