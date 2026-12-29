@@ -6,6 +6,7 @@
 
 ## Unreleased — product hardening
 
+- Seed a single synthetic title in empty, explicitly enabled demos and exercise the last-copy workflow with H2.
 - Replaced destructive bootstrap SQL with a versioned Flyway migration chain.
 - Removed credential-shaped seed data and moved first-admin bootstrap to environment variables.
 - Added health/readiness/version endpoints and corrected Docker service configuration.

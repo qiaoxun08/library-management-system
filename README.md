@@ -2,11 +2,21 @@
 
 [本地启动](#本地启动) · [借书和还书](#借书和还书) · [库存与权限](#库存与权限) · [English](README_EN.md)
 
-读者可以查书、续借、预约座位。馆员负责借还和预约审批，管理员维护馆藏、账号和座位。
+**馆里只剩 1 册。两个人先后借它，再把同一笔归还提交两次，库存是多少？** 用 Spring Boot、Vue 3 和 MyBatis 跑一遍借还流程，观察可借册数从 `1 → 0 → 1`。另有座位预约、角色权限和操作审计。
 
 ![馆员借出一本书，读者核对到期日，馆员办理归还](assets/circulation.gif)
 
-*动图用 Vue 前端和模拟接口录制。第一次启动时，库里只有演示账号，需要先录入一本书。*
+*动图用 Vue 前端和模拟接口录制。下方两种方式都运行真实的借阅服务。*
+
+**只想验证库存逻辑？** 安装 JDK 17 和 Maven 后，复制下面三行即可在 H2 内存库跑[单册借还测试](library-system/src/test/java/com/library/integration/DemoCirculationIntegrationTest.java)，无需 Docker。
+
+```bash
+git clone https://github.com/qiaoxun08/library-management-system.git
+cd library-management-system
+mvn -f library-system/pom.xml -Dtest=DemoCirculationIntegrationTest test
+```
+
+测试会在借出期间再次执行初始化，检查第二位读者借不到书，并验证还两次仍只有一册。想看三个角色的操作界面，可以接着在仓库根目录从 `./scripts/setup-demo-env.sh` 开始。
 
 ## 本地启动
 
@@ -43,10 +53,12 @@ docker compose up -d --build --wait
 
 ## 借书和还书
 
-1. **管理员建档** · 在[图书管理](http://localhost/admin/books)录入一本样书，填写 ISBN、书名和作者，把总册数和可借册数都设为 `1`。
-2. **馆员借出** · 在[借还管理](http://localhost/librarian/borrow)选择读者 `20260001` 和刚录入的书，确认借出。
+1. **查找样书** · 新演示环境已准备好《微型城市交通实验 / Micro City》（`DEMO-001`），可直接以馆员身份开始。已有馆藏时，可由管理员在[图书管理](http://localhost/admin/books)另录一本书，总册数和可借册数都设为 `1`。
+2. **馆员借出** · 在[借还管理](http://localhost/librarian/borrow)选择读者 `20260001` 和《微型城市交通实验 / Micro City》或自备样书，确认借出。
 3. **读者核对** · 在[我的借阅](http://localhost/reader/borrowings)查看到期时间，记下借阅编号，再搜书看看还剩几册可借。
 4. **馆员归还** · 用刚才的借阅编号办理归还。再查库存，可借册数应回到 `1`。
+
+[样书初始化](library-system/src/main/java/com/library/bootstrap/DemoBookBootstrapRunner.java)只在 `DEMO_MODE=true`、`DEMO_SEED_BOOK=true` 且书目为空时运行。新生成的演示配置已开启这两项。清空书目后如不想重启时重建样书，请关闭 `DEMO_SEED_BOOK`。
 
 <details>
 <summary>展开查看三个工作台、手机端和登录页</summary>

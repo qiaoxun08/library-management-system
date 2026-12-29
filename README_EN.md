@@ -2,11 +2,21 @@
 
 [**Run the demo**](#run-the-demo) · [Role tour](#role-tour) · [Explore the code](#explore-the-code) · [简体中文](README.md)
 
-Readers can search the catalog, renew loans and reserve seats. Librarians handle circulation and reservations. Administrators manage books, accounts and seating.
+**Two readers want the last copy. What happens if the librarian submits the return twice?** Follow one loan through Spring Boot, Vue 3 and MyBatis. Watch available copies go from `1 → 0 → 1`, then explore seat reservations, role checks and audit logs.
 
 ![Checking out the last copy, viewing the due date and returning the loan](assets/circulation.gif)
 
-*Recorded in the Vue app with simulated API responses. A fresh demo creates accounts and starts with an empty catalog.*
+*The recording uses the Vue app with simulated API responses. Both paths below exercise the borrowing service.*
+
+**Try the inventory test first** with JDK 17 and Maven. This [one-copy test](library-system/src/test/java/com/library/integration/DemoCirculationIntegrationTest.java) uses in-memory H2 and needs no Docker.
+
+```bash
+git clone https://github.com/qiaoxun08/library-management-system.git
+cd library-management-system
+mvn -f library-system/pom.xml -Dtest=DemoCirculationIntegrationTest test
+```
+
+It reruns setup during a loan, checks that a second reader cannot borrow the last copy, then returns the loan twice. For the full UI, continue from `./scripts/setup-demo-env.sh` in the same checkout.
 
 ## Run the demo
 
@@ -45,7 +55,9 @@ Sign out between roles or use separate browser profiles.
 
 ### Try a one-copy checkout
 
-1. **Administrator** · Enter an ISBN, title and author in [book management](http://localhost/admin/books). Set total and available copies to `1`.
+[Sample setup](library-system/src/main/java/com/library/bootstrap/DemoBookBootstrapRunner.java) requires both `DEMO_MODE=true` and `DEMO_SEED_BOOK=true` and an empty catalog. New demo configurations enable both. Turn off `DEMO_SEED_BOOK` to keep an emptied catalog empty across restarts.
+
+1. **Find the sample** · With a fresh demo, go straight to the librarian account and look for *Micro City* (`DEMO-001`). If the catalog already has books, an administrator can [add a title](http://localhost/admin/books) with `1` total and available copy.
 2. **Librarian** · Open [circulation](http://localhost/librarian/borrow). Select reader `20260001` and the new title. Confirm checkout.
 3. **Reader** · Visit [my loans](http://localhost/reader/borrowings). Find the due date and note the loan ID. Look up the title to check its availability.
 4. **Librarian** · Return it using the loan ID. Check the catalog again. The available count should be back at `1`.
