@@ -3,6 +3,8 @@ package com.library.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
@@ -31,14 +33,19 @@ public class RedisLockService {
     @Autowired(required = false)
     private StringRedisTemplate redisTemplate;
 
+    @Value("${library.redis.local-lock-fallback:false}")
+    private boolean localLockFallback;
+
     /**
      * 判断 Redis 是否可用
      */
     private boolean isRedisAvailable() {
         if (redisTemplate == null) return false;
         try {
-            redisTemplate.getConnectionFactory().getConnection().ping();
-            return true;
+            return Boolean.TRUE.equals(redisTemplate.execute((RedisCallback<Boolean>) connection -> {
+                connection.ping();
+                return true;
+            }));
         } catch (Exception e) {
             return false;
         }
@@ -53,8 +60,11 @@ public class RedisLockService {
      */
     public String tryLock(String lockKey, long timeout) {
         if (!isRedisAvailable()) {
-            log.warn("Redis 不可用，降级为本地锁（单机可用，分布式无效）");
-            return tryLocalLock(lockKey, timeout);
+            if (localLockFallback) {
+                log.warn("Redis 不可用，按显式配置降级为本地锁（仅限单机测试）");
+                return tryLocalLock(lockKey, timeout);
+            }
+            throw new LockAcquisitionException("分布式锁不可用，操作已拒绝以避免并发重复提交");
         }
 
         String lockValue = UUID.randomUUID().toString();
@@ -84,7 +94,7 @@ public class RedisLockService {
         if (lockValue == null) return false;
 
         if (!isRedisAvailable()) {
-            return unlockLocalLock(lockKey, lockValue);
+            return localLockFallback && unlockLocalLock(lockKey, lockValue);
         }
 
         try {

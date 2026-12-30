@@ -10,6 +10,7 @@ import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @Component
 public class JwtUtil {
@@ -22,12 +23,6 @@ public class JwtUtil {
 
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
-    }
-
-    public String generateToken(String username, String role) {
-        Map<String, Object> claims = new HashMap<>();
-        claims.put("role", role);
-        return createToken(claims, username);
     }
 
     /**
@@ -47,6 +42,7 @@ public class JwtUtil {
     private String createToken(Map<String, Object> claims, String subject) {
         return Jwts.builder()
                 .claims(claims)
+                .id(UUID.randomUUID().toString())
                 .subject(subject)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + expiration))
@@ -100,9 +96,8 @@ public class JwtUtil {
             if (userType != null && userId != null) {
                 return generateToken(username, userType, userId);
             }
-            // 兼容旧版 Token（只有 role）
-            String role = (String) claims.get("role");
-            return generateToken(username, role);
+            // Legacy tokens without stable identity cannot be safely refreshed.
+            return null;
         } catch (Exception e) {
             return null;
         }

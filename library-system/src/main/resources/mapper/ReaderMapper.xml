@@ -18,8 +18,8 @@
     </select>
 
     <insert id="insert" parameterType="com.library.entity.Reader" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO reader (reader_id, password, real_name, gender, phone, email, department, max_borrow_count, current_borrow_count, fine_amount, status)
-        VALUES (#{readerId}, #{password}, #{realName}, #{gender}, #{phone}, #{email}, #{department}, #{maxBorrowCount}, #{currentBorrowCount}, #{fineAmount}, #{status})
+        INSERT INTO reader (reader_id, password, real_name, gender, phone, email, department, max_borrow_count, current_borrow_count, fine_amount, status, preferred_categories, language)
+        VALUES (#{readerId}, #{password}, #{realName}, #{gender}, #{phone}, #{email}, #{department}, #{maxBorrowCount}, #{currentBorrowCount}, #{fineAmount}, #{status}, #{preferredCategories}, #{language})
     </insert>
 
     <update id="update" parameterType="com.library.entity.Reader">
@@ -83,5 +83,17 @@
 
     <update id="updatePassword">
         UPDATE reader SET password = #{password}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="updateProfileFields">
+        UPDATE reader
+        SET real_name = COALESCE(#{realName}, real_name),
+            gender = COALESCE(#{gender}, gender),
+            phone = COALESCE(#{phone}, phone),
+            email = COALESCE(#{email}, email),
+            department = COALESCE(#{department}, department),
+            language = COALESCE(#{language}, language),
+            update_time = NOW()
+        WHERE id = #{id}
     </update>
 </mapper>

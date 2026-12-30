@@ -9,7 +9,7 @@
     </select>
 
     <insert id="insert" parameterType="com.library.entity.SysUserRole">
-        INSERT INTO sys_user_role (user_type, user_id, role_id)
+        INSERT IGNORE INTO sys_user_role (user_type, user_id, role_id)
         VALUES (#{userType}, #{userId}, #{roleId})
     </insert>
 

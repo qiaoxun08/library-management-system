@@ -20,13 +20,17 @@ import com.library.service.BlacklistService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.function.Supplier;
 
 @Service
 public class BorrowingServiceImpl implements BorrowingService {
@@ -57,6 +61,9 @@ public class BorrowingServiceImpl implements BorrowingService {
     @Autowired
     private RedisLockService redisLockService;
 
+    @Autowired(required = false)
+    private PlatformTransactionManager transactionManager;
+
     @Override
     public List<BorrowingDTO> getAllBorrowings() {
         return borrowingMapper.findAllWithBook();
@@ -86,11 +93,10 @@ public class BorrowingServiceImpl implements BorrowingService {
     }
 
     @Override
-    @Transactional
     public Borrowing borrowBook(String readerIdString, Integer bookId) {
         // 使用分布式锁确保同一本书不会被并发借出
         String lockKey = "book:borrow:" + bookId;
-        return redisLockService.executeWithLock(lockKey, 5, () -> {
+        return redisLockService.executeWithLock(lockKey, 5, () -> inTransaction(() -> {
             // 通过业务readerId查找读者
             Reader reader = readerMapper.findByReaderId(readerIdString);
             if (reader == null) {
@@ -156,7 +162,12 @@ public class BorrowingServiceImpl implements BorrowingService {
             readerLevelService.incrementBorrowCount(reader.getId());
 
             return borrowing;
-        });
+        }));
+    }
+
+    private <T> T inTransaction(Supplier<T> action) {
+        if (transactionManager == null) return action.get();
+        return new TransactionTemplate(transactionManager).execute(status -> action.get());
     }
 
     @Override

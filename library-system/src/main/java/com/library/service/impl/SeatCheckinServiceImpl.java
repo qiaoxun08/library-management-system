@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 /**
@@ -72,6 +73,30 @@ public class SeatCheckinServiceImpl implements SeatCheckinService {
         // 使用分布式锁防止并发签到同一座位
         String lockKey = "seat:checkin:" + seatId;
         return redisLockService.executeWithLock(lockKey, 5, () -> {
+            if (reservationId == null) {
+                throw new BusinessException("必须提供已批准的座位预约ID");
+            }
+            ReservationDTO reservation = reservationMapper.findById(reservationId);
+            if (reservation == null || !Integer.valueOf(1).equals(reservation.getStatus())) {
+                throw new BusinessException("预约不存在或未批准");
+            }
+            if (!Integer.valueOf(readerId).equals(reservation.getReaderId())
+                    || !Integer.valueOf(seatId).equals(reservation.getSeatId())) {
+                throw new BusinessException("预约与读者或座位不匹配");
+            }
+            LocalDateTime now = LocalDateTime.now();
+            LocalDateTime start = reservation.getStartTime();
+            LocalDateTime end = reservation.getEndTime();
+            String slot = reservation.getPreferredTimeSlot();
+            if (slot != null && slot.matches("\\d{1,2}:\\d{2}-\\d{1,2}:\\d{2}") && reservation.getReservationDate() != null) {
+                String[] parts = slot.split("-");
+                start = reservation.getReservationDate().toLocalDate().atTime(LocalTime.parse(parts[0]));
+                end = reservation.getReservationDate().toLocalDate().atTime(LocalTime.parse(parts[1]));
+            }
+            if (start == null || end == null || now.isBefore(start.minusMinutes(15)) || now.isAfter(end.plusMinutes(15))) {
+                throw new BusinessException("当前不在预约签到时间窗内");
+            }
+
             // 检查座位是否存在
             Seat seat = seatMapper.findById(seatId);
             if (seat == null) {

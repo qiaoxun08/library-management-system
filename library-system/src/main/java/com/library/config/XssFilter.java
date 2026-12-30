@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
 /**
  * XSS 防护过滤器
  *
- * 过滤所有请求参数中的 XSS 攻击代码：
+ * 清理请求参数和 JSON 字符串中的 XSS 攻击代码（不改写认证头或路由路径）：
  * - <script>...</script>
  * - javascript:
  * - onerror= onload= 等事件属性
@@ -57,6 +57,7 @@ public class XssFilter implements Filter {
     }
 
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
+    private static final int MAX_JSON_BODY_BYTES = 1024 * 1024;
 
     /**
      * 清理 JSON body 中的 XSS：解析 JSON 后递归清洗所有字符串值，
@@ -68,46 +69,31 @@ public class XssFilter implements Filter {
         }
         try {
             JsonNode root = JSON_MAPPER.readTree(body);
-            if (root instanceof ObjectNode obj) {
-                cleanJsonNode(obj);
-            } else if (root instanceof ArrayNode arr) {
-                for (int i = 0; i < arr.size(); i++) {
-                    JsonNode child = arr.get(i);
-                    if (child instanceof ObjectNode o) {
-                        cleanJsonNode(o);
-                    } else if (child instanceof TextNode) {
-                        arr.set(i, TextNode.valueOf(cleanXss(child.asText())));
-                    }
-                }
-            } else {
-                return body; // 非对象/数组的 JSON（极少见），原样放行
-            }
-            return JSON_MAPPER.writeValueAsString(root);
+            JsonNode cleaned = cleanJsonValue(root);
+            return JSON_MAPPER.writeValueAsString(cleaned);
         } catch (Exception e) {
             // 解析失败（可能不是合法 JSON，如文件上传 multipart），原样放行交给后续校验
             return body;
         }
     }
 
+    private static JsonNode cleanJsonValue(JsonNode value) {
+        if (value instanceof TextNode) return TextNode.valueOf(cleanXss(value.asText()));
+        if (value instanceof ObjectNode obj) {
+            cleanJsonNode(obj);
+            return obj;
+        }
+        if (value instanceof ArrayNode arr) {
+            for (int i = 0; i < arr.size(); i++) arr.set(i, cleanJsonValue(arr.get(i)));
+        }
+        return value;
+    }
+
     private static void cleanJsonNode(ObjectNode obj) {
         java.util.Iterator<java.util.Map.Entry<String, JsonNode>> fields = obj.fields();
         while (fields.hasNext()) {
             java.util.Map.Entry<String, JsonNode> entry = fields.next();
-            JsonNode value = entry.getValue();
-            if (value instanceof TextNode) {
-                entry.setValue(TextNode.valueOf(cleanXss(value.asText())));
-            } else if (value instanceof ObjectNode nested) {
-                cleanJsonNode(nested);
-            } else if (value instanceof ArrayNode arr) {
-                for (int i = 0; i < arr.size(); i++) {
-                    JsonNode child = arr.get(i);
-                    if (child instanceof TextNode) {
-                        arr.set(i, TextNode.valueOf(cleanXss(child.asText())));
-                    } else if (child instanceof ObjectNode o) {
-                        cleanJsonNode(o);
-                    }
-                }
-            }
+            entry.setValue(cleanJsonValue(entry.getValue()));
         }
     }
 
@@ -119,17 +105,15 @@ public class XssFilter implements Filter {
         if (value == null || value.isEmpty()) {
             return value;
         }
-        // 先转义 HTML 特殊字符（防止注入）
-        value = value.replace("&", "&amp;")
-                     .replace("<", "&lt;")
-                     .replace(">", "&gt;")
-                     .replace("\"", "&quot;")
-                     .replace("'", "&#x27;");
-        // 再过滤危险 pattern（如 javascript:、onerror= 等）
+        // Remove dangerous syntax before encoding so encoded text cannot hide patterns.
         for (Pattern pattern : XSS_PATTERNS) {
             value = pattern.matcher(value).replaceAll("");
         }
-        return value;
+        return value.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#x27;");
     }
 
     /**
@@ -143,8 +127,16 @@ public class XssFilter implements Filter {
             super(request);
             String contentType = request.getContentType();
             if (contentType != null && contentType.toLowerCase().contains("application/json")) {
+                long declaredLength = request.getContentLengthLong();
+                if (declaredLength > MAX_JSON_BODY_BYTES) {
+                    throw new IOException("JSON request body exceeds 1 MB");
+                }
                 try (InputStream in = request.getInputStream()) {
-                    String body = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                    byte[] bytes = in.readNBytes(MAX_JSON_BODY_BYTES + 1);
+                    if (bytes.length > MAX_JSON_BODY_BYTES) {
+                        throw new IOException("JSON request body exceeds 1 MB");
+                    }
+                    String body = new String(bytes, StandardCharsets.UTF_8);
                     this.cachedJsonBody = cleanJsonBody(body).getBytes(StandardCharsets.UTF_8);
                 }
             }
@@ -198,8 +190,8 @@ public class XssFilter implements Filter {
 
         @Override
         public String getQueryString() {
-            String queryString = super.getQueryString();
-            return cleanXss(queryString);
+            // Preserve the raw query for Spring's parser; individual parameters are cleaned.
+            return super.getQueryString();
         }
     }
 }

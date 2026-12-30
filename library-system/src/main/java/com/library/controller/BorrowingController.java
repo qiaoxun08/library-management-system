@@ -106,7 +106,7 @@ public class BorrowingController {
 
     @PostMapping("/return/{id}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or hasRole('READER')")
-    @RequirePermission("borrow:return")
+    @RequirePermission(value = "borrow:return,borrow:return:self", allRequired = false)
     @OperLog(module = "借阅管理", action = "还书")
     @Operation(summary = "还书", description = "归还已借阅的图书")
     public Result<Borrowing> returnBook(

@@ -92,7 +92,7 @@ public class ReaderController {
     @RequirePermission("user:create")
     @OperLog(module = "读者管理", action = "添加读者")
     @Operation(summary = "新增读者", description = "管理员添加新读者账号")
-    public Result<Reader> addReader(@RequestBody Reader reader) {
+    public Result<Reader> addReader(@Valid @RequestBody Reader reader) {
         try {
             Reader newReader = readerService.addReader(reader);
             return Result.success(newReader);
@@ -120,7 +120,7 @@ public class ReaderController {
 
     @PutMapping("/profile/{readerId}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or authentication.name == #readerId")
-    @RequirePermission("reader:update")
+    @RequirePermission(value = "reader:update,reader:self:update", allRequired = false)
     @Operation(summary = "更新个人资料", description = "读者更新自己的个人资料")
     public Result<Reader> updateReaderProfile(
             @Parameter(description = "读者编号") @PathVariable String readerId,
@@ -160,7 +160,7 @@ public class ReaderController {
 
     @PutMapping("/readerId/{readerId}/password")
     @PreAuthorize("hasRole('ADMIN') or hasRole('LIBRARIAN') or authentication.name == #readerId")
-    @RequirePermission("reader:update")
+    @RequirePermission(value = "reader:update,reader:self:update", allRequired = false)
     @Operation(summary = "修改密码", description = "读者修改自己的密码")
     public Result<Void> changePassword(
             @Parameter(description = "读者编号") @PathVariable String readerId,

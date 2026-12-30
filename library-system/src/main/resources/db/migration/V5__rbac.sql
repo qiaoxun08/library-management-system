@@ -142,10 +142,10 @@ FROM sys_role r, sys_permission p
 WHERE r.role_key = 'READER'
 AND p.perm_key IN (
     'book:view',
-    'borrow:view', 'borrow:create', 'borrow:renew',
+    'borrow:view', 'borrow:create', 'borrow:return:self', 'borrow:renew',
     'seat:view', 'seat:reserve', 'seat:checkin',
     'review:view', 'review:create', 'review:reply',
-    'reader:view'
+    'reader:view', 'reader:self:update'
 );
 
 -- ========================================

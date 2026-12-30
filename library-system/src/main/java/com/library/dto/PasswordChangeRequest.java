@@ -14,6 +14,7 @@ public class PasswordChangeRequest {
     private String oldPassword;
 
     @NotBlank(message = "新密码不能为空")
-    @Size(min = 6, max = 50, message = "新密码长度需在6-50个字符之间")
+    @Size(min = 8, max = 72, message = "新密码长度需在8-72个字符之间")
+    @jakarta.validation.constraints.Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$", message = "新密码需同时包含字母和数字")
     private String newPassword;
 }

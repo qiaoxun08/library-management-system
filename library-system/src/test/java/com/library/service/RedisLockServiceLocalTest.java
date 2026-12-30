@@ -18,6 +18,7 @@ class RedisLockServiceLocalTest {
     void setUp() {
         service = new RedisLockService();
         ReflectionTestUtils.setField(service, "redisTemplate", null);
+        ReflectionTestUtils.setField(service, "localLockFallback", true);
     }
 
     @Test

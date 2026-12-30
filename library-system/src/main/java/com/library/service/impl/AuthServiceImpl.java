@@ -9,16 +9,21 @@ import com.library.entity.Reader;
 import com.library.mapper.AdminMapper;
 import com.library.mapper.LibrarianMapper;
 import com.library.mapper.LoginLogMapper;
+import com.library.event.LoginLogEvent;
 import com.library.mapper.ReaderMapper;
 import com.library.service.AuthService;
+import com.library.service.RbacService;
 import com.library.service.SystemConfigService;
+import com.library.service.TokenRevocationService;
 import com.library.exception.BusinessException;
 import com.library.util.JwtUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.scheduling.annotation.Async;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -54,6 +59,18 @@ public class AuthServiceImpl implements AuthService {
     private LoginLogMapper loginLogMapper;
 
     @Autowired
+    private RbacService rbacService;
+
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
+
+    @Autowired
+    private TokenRevocationService tokenRevocationService;
+
+    @Value("${library.captcha.enabled:true}")
+    private boolean captchaEnabled;
+
+    @Autowired
     private HttpServletRequest request;
 
     /**
@@ -75,8 +92,12 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException("无效的角色类型");
         }
 
-        // 验证码校验
-        if (request.getCaptcha() != null && request.getCaptchaKey() != null) {
+        // 验证码校验：启用时必须完整提交，禁止通过缺字段绕过。
+        if (captchaEnabled && (request.getCaptcha() == null || request.getCaptcha().isBlank()
+                || request.getCaptchaKey() == null || request.getCaptchaKey().isBlank())) {
+            throw new BusinessException("验证码不能为空");
+        }
+        if (captchaEnabled) {
             String redisKey = "captcha:" + request.getCaptchaKey();
             String expectedCode = redisTemplate.opsForValue().get(redisKey);
             if (expectedCode == null) {
@@ -92,8 +113,12 @@ public class AuthServiceImpl implements AuthService {
         if ("admin".equals(role)) {
             Admin admin = adminMapper.findByUsername(username);
             if (admin != null && passwordEncoder.matches(password, admin.getPassword())) {
+                if (Integer.valueOf(0).equals(admin.getStatus())) {
+                    publishLoginLog(username, role, 0, "账户已被禁用");
+                    throw new BusinessException("账户已被禁用，请联系管理员");
+                }
                 String token = jwtUtil.generateToken(username, role, admin.getId());
-                asyncSaveLoginLog(username, role, 1, null);
+                publishLoginLog(username, role, 1, null);
                 return new LoginResponse(token, role, username, admin.getRealName(), admin.getId());
             }
         } else if ("librarian".equals(role)) {
@@ -101,11 +126,11 @@ public class AuthServiceImpl implements AuthService {
             if (librarian != null && passwordEncoder.matches(password, librarian.getPassword())) {
                 // 密码正确后仍需校验账户状态，禁用账户不允许登录
                 if (Integer.valueOf(0).equals(librarian.getStatus())) {
-                    asyncSaveLoginLog(username, role, 0, "账户已被禁用");
+                    publishLoginLog(username, role, 0, "账户已被禁用");
                     throw new BusinessException("账户已被禁用，请联系管理员");
                 }
                 String token = jwtUtil.generateToken(username, role, librarian.getId());
-                asyncSaveLoginLog(username, role, 1, null);
+                publishLoginLog(username, role, 1, null);
                 return new LoginResponse(token, role, username, librarian.getRealName(), librarian.getId());
             }
         } else if ("reader".equals(role)) {
@@ -113,35 +138,27 @@ public class AuthServiceImpl implements AuthService {
             if (reader != null && passwordEncoder.matches(password, reader.getPassword())) {
                 // 密码正确后仍需校验账户状态，禁用/拉黑读者不允许登录
                 if (Integer.valueOf(0).equals(reader.getStatus())) {
-                    asyncSaveLoginLog(username, role, 0, "账户已被禁用");
+                    publishLoginLog(username, role, 0, "账户已被禁用");
                     throw new BusinessException("账户已被禁用，请联系管理员");
                 }
                 String token = jwtUtil.generateToken(username, role, reader.getId());
-                asyncSaveLoginLog(username, role, 1, null);
+                publishLoginLog(username, role, 1, null);
                 return new LoginResponse(token, role, username, reader.getRealName(), reader.getId(), reader.getLanguage());
             }
         }
 
         // 登录失败，异步写入审计日志
-        asyncSaveLoginLog(username, role, 0, "用户名或密码错误");
+        publishLoginLog(username, role, 0, "用户名或密码错误");
         throw new BusinessException("用户名或密码错误");
     }
 
     /**
      * 异步写入登录审计日志
      */
-    @Async("logExecutor")
-    public void asyncSaveLoginLog(String username, String role, Integer status, String failReason) {
+    public void publishLoginLog(String username, String role, Integer status, String failReason) {
         try {
             LoginLog loginLog = new LoginLog();
-            loginLog.setUsername(username);
-            loginLog.setRole(role);
-            loginLog.setLoginTime(java.time.LocalDateTime.now());
-            loginLog.setIp(getClientIp());
-            loginLog.setUserAgent(getUserAgent());
-            loginLog.setStatus(status);
-            loginLog.setFailReason(failReason);
-            loginLogMapper.insert(loginLog);
+            eventPublisher.publishEvent(new LoginLogEvent(username, role, status, failReason, getClientIp(), getUserAgent()));
         } catch (Exception e) {
             log.error("异步写入登录日志失败: username={}, role={}", username, role, e);
         }
@@ -180,6 +197,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public Reader register(Reader reader) {
         // 学号格式校验（8位数字）
         if (reader.getReaderId() == null || !reader.getReaderId().matches("\\d{8}")) {
@@ -192,6 +210,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         // Encode password
+        validatePassword(reader.getPassword());
         reader.setPassword(passwordEncoder.encode(reader.getPassword()));
 
         // Set default values from SystemConfig
@@ -201,8 +220,9 @@ public class AuthServiceImpl implements AuthService {
         reader.setFineAmount(new java.math.BigDecimal("0.00"));
         reader.setStatus(1);
 
-        // Insert reader
+        // Insert reader and bind the least-privilege default role in the same transaction.
         readerMapper.insert(reader);
+        rbacService.assignRoleIfMissing("READER", reader.getId(), "READER");
 
         return reader;
     }
@@ -237,7 +257,7 @@ public class AuthServiceImpl implements AuthService {
             }
             case "ADMIN" -> {
                 Admin admin = adminMapper.findByUsername(username);
-                if (admin == null) {
+                if (admin == null || Integer.valueOf(0).equals(admin.getStatus())) {
                     return null;
                 }
             }
@@ -245,11 +265,14 @@ public class AuthServiceImpl implements AuthService {
                 return null;
             }
         }
-        return jwtUtil.generateToken(username, userType, userId);
+        String newToken = jwtUtil.generateToken(username, userType, userId);
+        tokenRevocationService.revoke(claims.getId(), claims.getExpiration());
+        return newToken;
     }
 
     @Override
     public void changePassword(String userType, Integer userId, String oldPassword, String newPassword) {
+        validatePassword(newPassword);
         String encodedNewPassword = passwordEncoder.encode(newPassword);
 
         switch (userType.toUpperCase()) {
@@ -287,6 +310,13 @@ public class AuthServiceImpl implements AuthService {
                 log.info("读者修改密码成功: userId={}", userId);
             }
             default -> throw new BusinessException("无效的用户类型");
+        }
+    }
+
+    private void validatePassword(String password) {
+        if (password == null || password.length() < 8 || password.length() > 72
+                || !password.matches(".*[A-Za-z].*") || !password.matches(".*\\d.*")) {
+            throw new BusinessException("密码需为8-72位且同时包含字母和数字");
         }
     }
 }

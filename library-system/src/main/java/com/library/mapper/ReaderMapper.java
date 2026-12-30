@@ -25,4 +25,11 @@ public interface ReaderMapper {
     int updatePreferredCategories(@Param("id") Integer id, @Param("preferredCategories") String preferredCategories);
     int updateLanguage(@Param("id") Integer id, @Param("language") String language);
     int updatePassword(@Param("id") Integer id, @Param("password") String password);
+    int updateProfileFields(@Param("id") Integer id,
+                            @Param("realName") String realName,
+                            @Param("gender") Integer gender,
+                            @Param("phone") String phone,
+                            @Param("email") String email,
+                            @Param("department") String department,
+                            @Param("language") String language);
 }

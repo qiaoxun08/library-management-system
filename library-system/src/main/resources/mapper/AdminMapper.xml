@@ -10,8 +10,8 @@
     </select>
 
     <insert id="insert" parameterType="com.library.entity.Admin" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO admin (username, password, real_name, phone, email)
-        VALUES (#{username}, #{password}, #{realName}, #{phone}, #{email})
+        INSERT INTO admin (username, password, real_name, phone, email, status)
+        VALUES (#{username}, #{password}, #{realName}, #{phone}, #{email}, COALESCE(#{status}, 1))
     </insert>
 
     <update id="update" parameterType="com.library.entity.Admin">
@@ -22,6 +22,7 @@
             <if test="realName != null">real_name = #{realName},</if>
             <if test="phone != null">phone = #{phone},</if>
             <if test="email != null">email = #{email},</if>
+            <if test="status != null">status = #{status},</if>
             update_time = NOW()
         </set>
         WHERE id = #{id}

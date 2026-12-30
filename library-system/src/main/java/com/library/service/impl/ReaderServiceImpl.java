@@ -3,10 +3,12 @@ package com.library.service.impl;
 import com.library.entity.Reader;
 import com.library.exception.BusinessException;
 import com.library.mapper.ReaderMapper;
+import com.library.service.RbacService;
 import com.library.service.ReaderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,6 +21,9 @@ public class ReaderServiceImpl implements ReaderService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private RbacService rbacService;
 
     @Override
     public List<Reader> getAllReaders() {
@@ -36,12 +41,13 @@ public class ReaderServiceImpl implements ReaderService {
     }
 
     @Override
+    @Transactional
     public Reader addReader(Reader reader) {
-        // Encode password before saving
-        if (reader.getPassword() != null) {
-            reader.setPassword(passwordEncoder.encode(reader.getPassword()));
-        }
+        validateReaderId(reader.getReaderId());
+        validatePassword(reader.getPassword());
+        reader.setPassword(passwordEncoder.encode(reader.getPassword()));
         readerMapper.insert(reader);
+        rbacService.assignRoleIfMissing("READER", reader.getId(), "READER");
         return reader;
     }
 
@@ -49,7 +55,10 @@ public class ReaderServiceImpl implements ReaderService {
     public Reader updateReader(Reader reader) {
         // Encode password if it's being updated
         if (reader.getPassword() != null && !reader.getPassword().isEmpty()) {
+            validatePassword(reader.getPassword());
             reader.setPassword(passwordEncoder.encode(reader.getPassword()));
+        } else {
+            reader.setPassword(null);
         }
         readerMapper.update(reader);
         return reader;
@@ -81,8 +90,8 @@ public class ReaderServiceImpl implements ReaderService {
         if (!passwordEncoder.matches(oldPassword, reader.getPassword())) {
             throw new BusinessException("原密码错误");
         }
-        reader.setPassword(passwordEncoder.encode(newPassword));
-        readerMapper.update(reader);
+        validatePassword(newPassword);
+        readerMapper.updatePassword(reader.getId(), passwordEncoder.encode(newPassword));
     }
 
     @Override
@@ -91,8 +100,8 @@ public class ReaderServiceImpl implements ReaderService {
         if (reader == null) {
             throw new BusinessException("读者不存在");
         }
-        reader.setPassword(passwordEncoder.encode(newPassword));
-        readerMapper.update(reader);
+        validatePassword(newPassword);
+        readerMapper.updatePassword(reader.getId(), passwordEncoder.encode(newPassword));
     }
 
     @Override
@@ -109,7 +118,21 @@ public class ReaderServiceImpl implements ReaderService {
         if (profileData.getDepartment() != null) existing.setDepartment(profileData.getDepartment());
         if (profileData.getLanguage() != null) existing.setLanguage(profileData.getLanguage());
         // 不允许修改: status, maxBorrowCount, fineAmount, currentBorrowCount, password, readerId
-        readerMapper.update(existing);
+        readerMapper.updateProfileFields(existing.getId(), existing.getRealName(), existing.getGender(),
+                existing.getPhone(), existing.getEmail(), existing.getDepartment(), existing.getLanguage());
         return existing;
+    }
+
+    private void validateReaderId(String readerId) {
+        if (readerId == null || !readerId.matches("\\d{8}")) {
+            throw new BusinessException("学号格式无效，需为8位数字");
+        }
+    }
+
+    private void validatePassword(String password) {
+        if (password == null || password.length() < 8 || password.length() > 72
+                || !password.matches(".*[A-Za-z].*") || !password.matches(".*\\d.*")) {
+            throw new BusinessException("密码需为8-72位且同时包含字母和数字");
+        }
     }
 }

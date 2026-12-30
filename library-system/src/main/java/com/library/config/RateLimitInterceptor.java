@@ -89,18 +89,9 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     }
 
     private String getClientIp(HttpServletRequest request) {
-        String ip = request.getHeader("X-Forwarded-For");
-        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-            ip = request.getHeader("X-Real-IP");
-        }
-        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
-            ip = request.getRemoteAddr();
-        }
-        // 多级代理取第一个
-        if (ip != null && ip.contains(",")) {
-            ip = ip.split(",")[0].trim();
-        }
-        return ip;
+        // Remote address is the only unspoofable identity available at this layer.
+        // Forwarded headers must be normalized by a trusted proxy before reaching this service.
+        return request.getRemoteAddr();
     }
 
     private void sendRateLimitResponse(HttpServletResponse response, String message) throws Exception {

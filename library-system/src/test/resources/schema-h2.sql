@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS admin (
     real_name VARCHAR(50),
     phone VARCHAR(20),
     email VARCHAR(100),
+    status TINYINT DEFAULT 1,
     create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     update_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

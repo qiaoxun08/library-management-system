@@ -1,15 +1,25 @@
 package com.library.entity;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Reader {
     private Integer id;
+    @NotBlank
+    @Pattern(regexp = "\\d{8}", message = "学号格式无效，需为8位数字")
     private String readerId;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @NotBlank
+    @Size(min = 8, max = 72)
+    @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$", message = "密码需同时包含字母和数字")
     private String password;
+    @NotBlank
+    @Size(max = 50)
     private String realName;
     private Integer gender; // 0-女 1-男
     private String phone;

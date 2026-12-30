@@ -8,6 +8,7 @@ import com.library.dto.Result;
 import com.library.entity.Reader;
 import com.library.exception.BusinessException;
 import com.library.service.AuthService;
+import com.library.service.TokenRevocationService;
 import com.library.util.JwtUtil;
 import io.jsonwebtoken.Claims;
 import io.swagger.v3.oas.annotations.Operation;
@@ -48,6 +49,9 @@ public class AuthController {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private TokenRevocationService tokenRevocationService;
+
     /**
      * 修改密码：从 JWT Token 解析用户信息，验证旧密码后修改为新密码
      */
@@ -69,6 +73,7 @@ public class AuthController {
             throw new BusinessException(401, "Token信息不完整，请重新登录");
         }
         authService.changePassword(userType, userId, request.getOldPassword(), request.getNewPassword());
+        tokenRevocationService.revoke(claims.getId(), claims.getExpiration());
         return Result.success(null);
     }
 

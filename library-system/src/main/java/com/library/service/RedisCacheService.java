@@ -8,6 +8,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -43,8 +44,10 @@ public class RedisCacheService {
     private boolean isRedisAvailable() {
         if (redisTemplate == null) return false;
         try {
-            redisTemplate.getConnectionFactory().getConnection().ping();
-            return true;
+            return Boolean.TRUE.equals(redisTemplate.execute((RedisCallback<Boolean>) connection -> {
+                connection.ping();
+                return true;
+            }));
         } catch (Exception e) {
             return false;
         }

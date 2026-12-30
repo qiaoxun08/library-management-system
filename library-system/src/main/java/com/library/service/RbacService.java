@@ -41,4 +41,8 @@ public interface RbacService {
      * 检查用户是否拥有某个角色
      */
     boolean hasRole(String userType, Integer userId, String roleKey);
+
+    void assignRoleIfMissing(String userType, Integer userId, String roleKey);
+
+    boolean isUserActive(String userType, Integer userId, String username);
 }

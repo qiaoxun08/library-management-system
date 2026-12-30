@@ -2,6 +2,7 @@ package com.library.config;
 
 import com.library.entity.SysPermission;
 import com.library.service.RbacService;
+import com.library.service.TokenRevocationService;
 import com.library.util.JwtUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
@@ -41,6 +42,9 @@ public class RbacJwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private RbacService rbacService;
 
+    @Autowired
+    private TokenRevocationService tokenRevocationService;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -54,26 +58,11 @@ public class RbacJwtAuthenticationFilter extends OncePerRequestFilter {
                 String userType = claims.get("userType", String.class);
                 Integer userId = claims.get("userId", Integer.class);
 
-                if (username != null) {
-                    List<SimpleGrantedAuthority> authorities;
-
-                    if (userType != null && userId != null) {
-                        // 新版 Token：从 RBAC 表加载权限
-                        authorities = loadAuthorities(userType, userId);
-                    } else {
-                        // 兼容旧版 Token（只有 role 字段）：直接用 role 构建权限
-                        String role = claims.get("role", String.class);
-                        userType = role; // 用于 fallback
-                        authorities = new ArrayList<>();
-                        if (role != null) {
-                            authorities.add(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
-                            // 兼容旧 token，但不额外提升为 SUPER_ADMIN
-                            if ("admin".equalsIgnoreCase(role)) {
-                                authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
-                            }
-                        }
-                        log.info("旧版 Token 兼容: user={}, role={}, 请重新登录获取完整 RBAC 权限", username, role);
-                    }
+                if (username != null && userType != null && userId != null
+                        && !tokenRevocationService.isRevoked(claims.getId())
+                        && rbacService.isUserActive(userType, userId, username)) {
+                    // Legacy tokens without stable identity and revocation ids are rejected.
+                    List<SimpleGrantedAuthority> authorities = loadAuthorities(userType, userId);
 
                     // 构建认证对象
                     UsernamePasswordAuthenticationToken authentication =
@@ -109,7 +98,7 @@ public class RbacJwtAuthenticationFilter extends OncePerRequestFilter {
      * - 角色 → ROLE_xxx（保持向后兼容）
      * - 权限 → perm_key（细粒度权限）
      *
-     * 如果 RBAC 表无数据（sys_user_role 未初始化），自动 fallback 到 userType 对应的默认角色
+     * RBAC data unavailable or empty fails closed.
      */
     private List<SimpleGrantedAuthority> loadAuthorities(String userType, Integer userId) {
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
