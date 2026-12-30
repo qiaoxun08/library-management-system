@@ -16,11 +16,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * 座位签到服务实现
@@ -29,6 +33,7 @@ import java.util.List;
 public class SeatCheckinServiceImpl implements SeatCheckinService {
 
     private static final Logger log = LoggerFactory.getLogger(SeatCheckinServiceImpl.class);
+    private static final DateTimeFormatter SLOT_TIME_FORMATTER = DateTimeFormatter.ofPattern("H:mm");
 
     @Autowired
     private SeatCheckinMapper seatCheckinMapper;
@@ -47,6 +52,9 @@ public class SeatCheckinServiceImpl implements SeatCheckinService {
 
     @Autowired
     private RedisLockService redisLockService;
+
+    @Autowired(required = false)
+    private PlatformTransactionManager transactionManager;
 
     @Override
     public List<SeatCheckin> getAllCheckins() {
@@ -68,11 +76,10 @@ public class SeatCheckinServiceImpl implements SeatCheckinService {
     }
 
     @Override
-    @Transactional
     public SeatCheckin checkin(Integer seatId, Integer readerId, Integer reservationId) {
-        // 使用分布式锁防止并发签到同一座位
+        // 使用分布式锁防止并发签到同一座位，并在锁内完成事务提交
         String lockKey = "seat:checkin:" + seatId;
-        return redisLockService.executeWithLock(lockKey, 5, () -> {
+        return redisLockService.executeWithLock(lockKey, 5, () -> inTransaction(() -> {
             if (reservationId == null) {
                 throw new BusinessException("必须提供已批准的座位预约ID");
             }
@@ -90,8 +97,8 @@ public class SeatCheckinServiceImpl implements SeatCheckinService {
             String slot = reservation.getPreferredTimeSlot();
             if (slot != null && slot.matches("\\d{1,2}:\\d{2}-\\d{1,2}:\\d{2}") && reservation.getReservationDate() != null) {
                 String[] parts = slot.split("-");
-                start = reservation.getReservationDate().toLocalDate().atTime(LocalTime.parse(parts[0]));
-                end = reservation.getReservationDate().toLocalDate().atTime(LocalTime.parse(parts[1]));
+                start = reservation.getReservationDate().toLocalDate().atTime(LocalTime.parse(parts[0], SLOT_TIME_FORMATTER));
+                end = reservation.getReservationDate().toLocalDate().atTime(LocalTime.parse(parts[1], SLOT_TIME_FORMATTER));
             }
             if (start == null || end == null || now.isBefore(start.minusMinutes(15)) || now.isAfter(end.plusMinutes(15))) {
                 throw new BusinessException("当前不在预约签到时间窗内");
@@ -128,7 +135,12 @@ public class SeatCheckinServiceImpl implements SeatCheckinService {
             seatMapper.update(seat);
 
             return checkin;
-        });
+        }));
+    }
+
+    private <T> T inTransaction(Supplier<T> action) {
+        if (transactionManager == null) return action.get();
+        return new TransactionTemplate(transactionManager).execute(status -> action.get());
     }
 
     @Override

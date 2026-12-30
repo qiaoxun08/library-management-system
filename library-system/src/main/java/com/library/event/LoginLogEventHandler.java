@@ -19,7 +19,7 @@ public class LoginLogEventHandler {
     private LoginLogMapper loginLogMapper;
 
     @Async("logExecutor")
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void record(LoginLogEvent event) {
         try {
             LoginLog loginLog = new LoginLog();

@@ -157,7 +157,6 @@ public class AuthServiceImpl implements AuthService {
      */
     public void publishLoginLog(String username, String role, Integer status, String failReason) {
         try {
-            LoginLog loginLog = new LoginLog();
             eventPublisher.publishEvent(new LoginLogEvent(username, role, status, failReason, getClientIp(), getUserAgent()));
         } catch (Exception e) {
             log.error("异步写入登录日志失败: username={}, role={}", username, role, e);

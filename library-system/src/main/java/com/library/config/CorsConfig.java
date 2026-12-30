@@ -1,5 +1,6 @@
 package com.library.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
@@ -7,6 +8,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * CORS (跨域资源共享) 配置
@@ -26,16 +28,21 @@ import java.util.Arrays;
 @Configuration
 public class CorsConfig {
 
+    @Value("${library.cors.allowed-origin-patterns:http://localhost:5173,http://127.0.0.1:5173}")
+    private List<String> allowedOriginPatterns;
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         
-        // 允许的来源（前端地址）
-        // 从配置读取，生产环境应设置为具体域名
-        configuration.setAllowedOriginPatterns(Arrays.asList(
-                "http://localhost:*",
-                "http://127.0.0.1:*"
-        ));
+        // 允许的来源（前端地址），通过配置注入，生产默认不放行通配本地端口
+        List<String> origins = allowedOriginPatterns == null
+                ? List.of()
+                : allowedOriginPatterns.stream()
+                        .map(String::trim)
+                        .filter(origin -> !origin.isEmpty())
+                        .toList();
+        configuration.setAllowedOriginPatterns(origins);
         
         // 允许的请求头
         // 需要允许 Authorization 头来传递 JWT Token
